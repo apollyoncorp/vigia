@@ -1,0 +1,5 @@
+id,lat,lon,data_hora_gmt,satelite,municipio,estado,pais,municipio_id,estado_id,pais_id,numero_dias_sem_chuva,precipitacao,risco_fogo,bioma,frp
+a, -20.557200, -48.480000,2026-09-20 11:40:00,GOES-19,BARRETOS,SÃO PAULO,Brasil,3505500,35,33,40.0,0.0,1.0,Cerrado,98.5
+b, -20.557200, -48.700000,2026-09-20 09:00:00,NOAA-21,BARRETOS,SÃO PAULO,Brasil,3505500,35,33,,,,Cerrado,
+c,  -3.641300, -54.652600,2026-09-20 08:00:00,NOAA-20,PLACAS,PARÁ,Brasil,1505650,15,33,,,,Amazônia,12.0
+d, -20.557200, -48.600000,2026-09-18 08:00:00,NOAA-20,BARRETOS,SÃO PAULO,Brasil,3505500,35,33,,,,Cerrado,1.0

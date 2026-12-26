@@ -1,0 +1,75 @@
+import { type DynamicModule, type INestApplication, Module } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ThrottlerModule } from '@nestjs/throttler';
+import helmet from 'helmet';
+import { type Config, VERSION } from '../config.js';
+import type { Core } from '../core/index.js';
+import { CollectService } from './collect.service.js';
+import { ErrorFilter } from './error.filter.js';
+import { FiresController } from './fires.controller.js';
+import { StatusController } from './status.controller.js';
+import { CONFIG, CORE, OPENAPI } from './tokens.js';
+
+export interface AppOptions {
+  config: Config;
+  core: Core;
+  /** Off in tests, which drive the collector by hand. */
+  schedule: boolean;
+  /** Leaves the start-up messages out. */
+  quiet?: boolean;
+}
+
+@Module({})
+class AppModule {
+  static register(options: AppOptions, openapi: { document?: object }): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        ThrottlerModule.forRoot([{ ttl: 60_000, limit: options.config.requestsPerMinute }]),
+        ...(options.schedule ? [ScheduleModule.forRoot()] : []),
+      ],
+      controllers: [FiresController, StatusController],
+      providers: [
+        { provide: CONFIG, useValue: options.config },
+        { provide: CORE, useValue: options.core },
+        { provide: OPENAPI, useValue: openapi },
+        ...(options.schedule ? [CollectService] : []),
+      ],
+    };
+  }
+}
+
+export async function createApp(options: AppOptions): Promise<INestApplication> {
+  const openapi: { document?: object } = {};
+  const app = await NestFactory.create(AppModule.register(options, openapi), {
+    logger: options.quiet ? ['error', 'warn'] : ['error', 'warn', 'log'],
+    bodyParser: false,
+    abortOnError: false,
+  });
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      },
+    }),
+  );
+  app.enableCors({ origin: '*', methods: ['GET', 'HEAD'], maxAge: 86_400 });
+  app.useGlobalFilters(new ErrorFilter());
+  openapi.document = SwaggerModule.createDocument(
+    app,
+    new DocumentBuilder()
+      .setTitle('Vigia')
+      .setDescription(
+        'Fire hot spots in Brazil, from INPE. Not an emergency service: call 193 or 199.',
+      )
+      .setVersion(VERSION)
+      .setLicense('MIT', 'https://github.com/apollyoncorp/vigia/blob/main/LICENSE')
+      .build(),
+  );
+  app.enableShutdownHooks();
+  return app;
+}

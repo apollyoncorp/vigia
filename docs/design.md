@@ -49,4 +49,4 @@ What falls outside the ring is dimmed.
 
 ## States every screen needs
 
-Loading, nothing found, late data (with its age), source down with no data kept, and an error in a field with an example of the right value.
+Loading, nothing found, partial data (with the warning that hot spots may be missing), late data (with its age), source down with no data kept, and an error in a field with an example of the right value.
