@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "id": "usp2026wslt",
+      "occurred_at": "2026-11-20T04:10:46Z",
+      "latitude": -20.5475,
+      "longitude": -48.5433,
+      "magnitude": 0.2,
+      "magnitude_type": "Mw(se)",
+      "depth_km": 0.03,
+      "place": "Barretos/SP",
+      "state": "SP",
+      "distance_km": 2.8,
+      "bearing_deg": 67,
+      "side": "northeast"
+    },
+    {
+      "id": "usp2026wtsq",
+      "occurred_at": "2026-11-20T20:46:55Z",
+      "latitude": -20.5481,
+      "longitude": -48.5411,
+      "magnitude": 0.7,
+      "magnitude_type": "Mw(se)",
+      "depth_km": 0.47,
+      "place": "Barretos/SP",
+      "state": "SP",
+      "distance_km": 3,
+      "bearing_deg": 70,
+      "side": "east"
+    },
+    {
+      "id": "usp2026xqic",
+      "occurred_at": "2026-12-03T05:34:53Z",
+      "latitude": -20.5485,
+      "longitude": -48.5407,
+      "magnitude": 1.3,
+      "magnitude_type": "Mw(se)",
+      "depth_km": 0.34,
+      "place": "Barretos/SP",
+      "state": "SP",
+      "distance_km": 3,
+      "bearing_deg": 71,
+      "side": "east"
+    }
+  ],
+  "pagination": { "total": 12, "limit": 3, "offset": 0 },
+  "meta": {
+    "generated_at": "2026-12-26T22:07:26Z",
+    "window_days": 365,
+    "sources": [
+      {
+        "id": "usp",
+        "name": "Centro de Sismologia, USP",
+        "url": "https://www.moho.iag.usp.br/",
+        "credit": "Source: Centro de Sismologia da USP and Rede Sismografica Brasileira.",
+        "fetched_at": "2026-12-26T22:05:31Z",
+        "data_as_of": "2026-12-26T22:05:31Z",
+        "age_seconds": 115,
+        "status": "ok"
+      }
+    ],
+    "notice": "Tremors recorded by the Brazilian seismic network, small ones included. This is not an emergency service: call 193 or 199."
+  }
+}

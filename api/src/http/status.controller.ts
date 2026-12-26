@@ -20,16 +20,25 @@ export class StatusController {
     return {
       name: 'Vigia',
       version: VERSION,
-      endpoints: ['/v1/fires', '/v1/fires/summary', '/v1/status', '/openapi.json'],
+      endpoints: [
+        '/v1/nearby',
+        '/v1/fires',
+        '/v1/fires/summary',
+        '/v1/earthquakes',
+        '/v1/warnings',
+        '/v1/status',
+        '/openapi.json',
+        '/mcp',
+      ],
       repository: 'https://github.com/apollyoncorp/vigia',
     };
   }
 
   @Get('v1/status')
   @ApiOperation({ summary: 'Age and health of the data' })
-  @ApiResponse({ status: 200, description: 'State of the source', schema: openApiSchema(status) })
+  @ApiResponse({ status: 200, description: 'State of the sources', schema: openApiSchema(status) })
   status() {
-    return { version: VERSION, ...this.core.fires.status() };
+    return { version: VERSION, ...this.core.status.read() };
   }
 
   @Get('openapi.json')

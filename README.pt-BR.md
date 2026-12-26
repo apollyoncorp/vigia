@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-Uma API aberta, e depois um servidor MCP e um mapa, que respondem a uma pergunta sobre o Brasil: **tem fogo, tremor ou aviso de tempo perto daqui?** Pergunte por cidade, ou por um ponto e um raio. Sem chave e sem cadastro.
+Uma API aberta e um servidor MCP, e depois um mapa, que respondem a uma pergunta sobre o Brasil: **tem fogo, tremor ou aviso de tempo perto daqui?** Pergunte por cidade, ou por um ponto e um raio. Sem chave e sem cadastro.
 
-**Estado:** a API de fogo funciona e você pode rodar a sua. Ainda não há endereço público. Tremores, avisos de tempo, o servidor MCP e o mapa não foram feitos.
+**Estado:** a API e o servidor MCP funcionam e você pode rodar os seus. Ainda não há endereço público. O mapa não foi feito.
 
 ## Como rodar
 
@@ -25,6 +25,12 @@ docker run --rm -p 3000:3000 vigia-api
 ```
 
 A primeira coleta leva alguns segundos. Até lá a API responde 503.
+
+```sh
+curl 'http://localhost:3000/v1/nearby?lat=-20.5572&lon=-48.5678&radius_km=150'
+```
+
+A resposta traz `data.fires`, `data.earthquakes` e `data.warnings`, cada um com `status`, `count` e `items`. Um `count` igual a `null` quer dizer que a fonte está fora, o que não é zero. Exemplos completos: [nearby](docs/examples/nearby.json), [earthquakes](docs/examples/earthquakes.json), [warnings](docs/examples/warnings.json).
 
 ```sh
 curl 'http://localhost:3000/v1/fires?lat=-20.5572&lon=-48.5678&radius_km=150&limit=1'
@@ -72,10 +78,16 @@ Uma resposta real:
 
 | Endpoint | O que dá |
 |---|---|
+| `GET /v1/nearby` | Fogo, tremores e avisos em volta de um ponto ou num município |
 | `GET /v1/fires` | Focos das últimas 48 horas |
 | `GET /v1/fires/summary` | Contagem por estado, município, bioma e satélite |
+| `GET /v1/earthquakes` | Tremores dos últimos 12 meses |
+| `GET /v1/warnings` | Avisos de tempo em vigor ou anunciados |
 | `GET /v1/status` | Idade e saúde do dado |
+| `POST /mcp` | O servidor MCP |
 | `GET /openapi.json` | O documento OpenAPI |
+
+Parâmetros dos endpoints de fogo:
 
 | Parâmetro | Valor |
 |---|---|
@@ -87,13 +99,45 @@ Uma resposta real:
 | `satellite` | Como `GOES-19` |
 | `limit`, `offset` | Até 1000 linhas, padrão 100. No resumo, paginam os municípios |
 
+| Endpoint | Parâmetros |
+|---|---|
+| `/v1/earthquakes` | `lat`, `lon`, `radius_km`, `uf`, `days` (1 a 365), `min_magnitude`, `limit`, `offset` |
+| `/v1/warnings` | `lat`, `lon`, `radius_km`, `uf`, `municipality`, `hail` (`true` ou `false`), `limit`, `offset` |
+| `/v1/nearby` | `lat`, `lon`, `radius_km`, ou `municipality`; `limit` (linhas de cada tipo, padrão 20, até 100) |
+
 | Variável | Padrão | |
 |---|---|---|
 | `PORT`, `HOST` | `3000`, `0.0.0.0` | |
 | `RATE_LIMIT_PER_MINUTE` | `120` | Requisições por cliente |
+| `MCP_ALLOWED_HOSTS` | nenhum | Nomes, além de `localhost`, pelos quais o `/mcp` atende, como `api.example.org`. Obrigatório atrás de um endereço público |
+| `MCP_ALLOWED_ORIGINS` | nenhum | Nomes de host de outras páginas web que podem chamar o `/mcp` pelo navegador |
 | `CLIENT_IP_HEADER` | nenhum | Cabeçalho com o endereço real do cliente, como `cf-connecting-ip`. Defina só atrás de um proxy que o sobrescreve. Atrás de um proxy sem ele, todos dividem o mesmo limite |
 
-## O que ele vai responder
+## MCP
+
+`POST /mcp` fala Streamable HTTP, sem sessão, para um assistente fazer as mesmas perguntas. É só leitura e não tem chave. Aponte o seu cliente para ele:
+
+```json
+{
+  "mcpServers": {
+    "vigia": { "type": "http", "url": "http://localhost:3000/mcp" }
+  }
+}
+```
+
+No Claude Code: `claude mcp add --transport http vigia http://localhost:3000/mcp`. Depois pergunte, por exemplo: "tem fogo ou aviso de granizo perto de Barretos?".
+
+| Ferramenta | O que faz |
+|---|---|
+| `check_location` | Fogo, tremores e avisos em volta de um ponto ou num município |
+| `search_fires`, `summarize_fires` | Focos, listados ou contados |
+| `search_earthquakes` | Tremores |
+| `get_weather_warnings` | Avisos, sem os polígonos das áreas |
+| `get_data_status` | Idade e saúde do dado |
+
+Uma ferramenta devolve no máximo 50 linhas e diz o total. Só atende pedidos cujo `Host` seja `localhost` ou esteja em `MCP_ALLOWED_HOSTS`, aceita uma mensagem por requisição e divide o limite de requisições com a API.
+
+## O que ele responde
 
 | | Fonte | O que você recebe |
 |---|---|---|
@@ -103,19 +147,23 @@ Uma resposta real:
 
 ## Como ele trata o dado
 
-- O Vigia consulta o INPE de tempos em tempos (os arquivos de 10 minutos a cada 5 min, os diários a cada 15) e responde da memória. Seu pedido nunca espera pelo INPE.
+- O Vigia consulta as fontes de tempos em tempos (arquivos de 10 minutos do INPE a cada 5 min, diários do INPE a cada 15, USP e INMET a cada 10) e responde da memória. Seu pedido nunca espera por uma fonte.
 - Toda resposta diz a idade do dado, em `meta.sources[].status`:
   - `ok`: tudo foi coletado e o dado é recente.
-  - `partial`: um dos tipos de arquivo ainda não completou a primeira coleta, falhou na última tentativa ou tem arquivo faltando. Pode haver focos que não aparecem.
-  - `stale`: o dado tem mais de 90 minutos. Também pode estar incompleto.
-  - `unavailable`: não há o que responder, e vem um 503.
+  - `partial`: uma coleta ainda não terminou, falhou na última tentativa, ou um arquivo ou item não pôde ser lido. Pode faltar algo na lista.
+  - `stale`: dado do INPE com mais de 90 minutos, da USP com mais de 60, do INMET com mais de 30. Também pode estar incompleto.
+  - `unavailable`: não há o que responder. INPE com mais de 48 horas, USP com mais de 24, INMET com mais de 3.
 
   Quando falta algo, a fonte traz também um `warning`, mesmo se o status for `stale`.
-- Sem dado para responder, vem um 503. Lista vazia nunca quer dizer "não há fogo".
+- Sem dado para responder, vem um 503, e lista vazia nunca quer dizer "não há nada". Uma fonte fora não derruba as outras: `/v1/nearby` responde com o que tem, com `count: null` na que falta, e só responde 503 com as três fora.
 - Só o Brasil. Um fogo do outro lado da fronteira não é listado.
 - Foco é calor visto por satélite. Não confirma incêndio, e um mesmo fogo pode aparecer mais de uma vez.
 - O arquivo de 10 minutos não diz o município, então o Vigia o encontra nos limites do [IBGE](https://servicodados.ibge.gov.br/api/docs/malhas). Comparado ao município que o INPE dá para setembro de 2026 (777.214 pontos), acertou 99,53%. As diferenças ficam nas divisas.
 - `biome` e `frp` vêm do arquivo diário e são `null` até ele trazer o foco.
+- Um tremor conta como do Brasil quando o epicentro está dentro dos limites do IBGE ou a USP dá a ele um estado brasileiro, como faz no mar ("Plataforma Continental/SP"). Na lista de dezembro de 2026, 44 estavam dentro e 6 no mar, de 10 a 215 km dos limites. Tremores logo além da fronteira não entram.
+- `depth_km` é `null` quando a USP dá 0, que ela escreve para profundidade fixada por um operador, não medida.
+- Um aviso sai da lista na hora em que termina, mesmo se o INMET parar de responder. O INMET publica em horário de Brasília; o Vigia responde em UTC. `hail` é verdadeiro quando o texto de risco cita granizo. Aviso é previsão, não registro de que aconteceu.
+- Os textos da USP e do INMET vêm como eles escrevem, sem marcação.
 - O Vigia não registra nem guarda quem perguntou. O limite de requisições conta os endereços em memória por um minuto.
 
 **O Vigia não é serviço de emergência.** Ligue 193 (bombeiros) ou 199 (defesa civil).
@@ -123,13 +171,13 @@ Uma resposta real:
 ## Plano
 
 1. Fogo: o coletor do INPE, a busca por cidade e raio e a API HTTP. **Feito.**
-2. Tremores, avisos de tempo, a consulta única "perto daqui" e o servidor MCP.
+2. Tremores, avisos de tempo, a consulta única "perto daqui" e o servidor MCP. **Feito.**
 3. O mapa e a primeira versão pública.
 
 A API é escrita em TypeScript com NestJS, o mapa com React e Vite. O visual está em [docs/design.md](docs/design.md), em inglês.
 
 ## Licença
 
-O código é [MIT](LICENSE). Os dados de fogo são do INPE e os limites são do IBGE: dê o crédito a eles quando usar.
+O código é [MIT](LICENSE). Os dados são do INPE, do Centro de Sismologia da USP e do INMET, e os limites são do IBGE: dê o crédito a eles quando usar. Cada resposta traz o crédito em `meta.sources`.
 
 Feito pela [Apollyon](https://apollyoncorp.com).

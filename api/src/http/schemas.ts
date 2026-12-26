@@ -14,9 +14,9 @@ const source = z.strictObject({
   status: z
     .enum(['ok', 'partial', 'stale', 'unavailable'])
     .describe(
-      'partial: something could not be collected, so hot spots may be missing. stale: the data is more than 90 minutes old. When both apply, the status is stale and warning is present.',
+      'partial: something could not be collected, so items may be missing. stale: the data is old (INPE more than 90 minutes, USP more than 60, INMET more than 30). When both apply, the status is stale and warning is present.',
     ),
-  warning: z.string().optional().describe('Present when hot spots may be missing'),
+  warning: z.string().optional().describe('Present when items may be missing'),
 });
 
 const meta = z.strictObject({
@@ -71,9 +71,111 @@ export const fireSummary = z.strictObject({
 export const status = z.strictObject({
   version: z.string(),
   hotspots: count,
+  earthquakes: count.nullable(),
+  warnings: count.nullable(),
   rejected_lines: count,
-  feeds: z.strictObject({ ten_minute: feed, daily: feed }),
+  rejected_entries: z.strictObject({ usp: count, inmet: count }),
+  feeds: z.strictObject({ ten_minute: feed, daily: feed, earthquakes: feed, warnings: feed }),
   meta,
+});
+
+const place = {
+  distance_km: z.number().optional().describe('Only when lat and lon are sent'),
+  bearing_deg: z.number().int().optional().describe('From your point, clockwise from north'),
+  side: z.enum(SIDES).optional(),
+};
+
+const pagination = z.strictObject({ total: count, limit: count, offset: count });
+
+const earthquake = z.strictObject({
+  id: z.string().describe('USP event id'),
+  occurred_at: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+  magnitude: z.number().nullable(),
+  magnitude_type: z.string().nullable().describe('Scale, as USP writes it, such as mR'),
+  depth_km: z.number().nullable().describe('null when USP did not determine it'),
+  place: z.string().describe('As USP names it, without accents'),
+  state: z.string().nullable(),
+  ...place,
+});
+
+const position = z.array(z.number()).describe('[longitude, latitude]');
+const ring = z.array(position);
+const area = z.union([
+  z.strictObject({ type: z.literal('Polygon'), coordinates: z.array(ring) }),
+  z.strictObject({ type: z.literal('MultiPolygon'), coordinates: z.array(z.array(ring)) }),
+]);
+
+const weatherWarning = z.strictObject({
+  id: z.number().int().describe('INMET warning id'),
+  event: z.string().describe('As INMET writes it, in Portuguese'),
+  severity: z.string().describe('As INMET writes it, such as Perigo Potencial'),
+  level: z
+    .enum(['potential_danger', 'danger', 'great_danger'])
+    .nullable()
+    .describe('The INMET severity as a fixed value, null if INMET adds a new one'),
+  starts_at: z.string(),
+  ends_at: z.string(),
+  in_force: z.boolean().describe('false when the warning is announced and has not started'),
+  hail: z.boolean().describe('The risk text of INMET mentions hail'),
+  risks: z.array(z.string()).describe('As INMET writes them'),
+  instructions: z.array(z.string()).describe('As INMET writes them'),
+  area: area.describe('GeoJSON geometry'),
+  states: z.array(z.string()),
+  municipality_count: count,
+  distance_km: z
+    .number()
+    .optional()
+    .describe('Only when lat and lon are sent: 0 when your point is inside the area'),
+  bearing_deg: z
+    .number()
+    .int()
+    .optional()
+    .describe('To the nearest edge of the area, absent when your point is inside'),
+  side: z.enum(SIDES).optional(),
+});
+
+const metaOf = <T extends z.ZodRawShape>(extra: T) =>
+  z.strictObject({
+    generated_at: z.string(),
+    ...extra,
+    sources: z.array(source),
+    notice: z.string(),
+  });
+
+export const earthquakeList = z.strictObject({
+  data: z.array(earthquake),
+  pagination,
+  meta: metaOf({ window_days: count }),
+});
+
+export const warningList = z.strictObject({
+  data: z.array(weatherWarning),
+  pagination,
+  meta: metaOf({}),
+});
+
+const section = <T extends z.ZodType>(item: T) => ({
+  status: z.enum(['ok', 'partial', 'stale', 'unavailable']).describe('Same as in meta.sources'),
+  source_id: z.string(),
+  count: count
+    .nullable()
+    .describe('How many match, null when the source is unavailable: that is not zero'),
+  items: z.array(item).describe('At most limit of them'),
+});
+
+export const nearby = z.strictObject({
+  data: z.strictObject({
+    fires: z.strictObject(section(fire)),
+    earthquakes: z.strictObject(section(earthquake)),
+    warnings: z.strictObject({
+      ...section(weatherWarning),
+      hail: z.boolean().nullable().describe('A listed or counted warning mentions hail'),
+    }),
+  }),
+  pagination: z.strictObject({ limit: count }).describe('Rows per kind'),
+  meta: metaOf({ fire_window_hours: count, earthquake_window_days: count }),
 });
 
 export const invalidQuery = z.strictObject({
@@ -86,7 +188,12 @@ export const invalidQuery = z.strictObject({
 
 export const unavailable = z.strictObject({
   error: z.strictObject({ code: z.literal('source_unavailable'), message: z.string() }),
-  meta,
+  meta: z.union([
+    meta,
+    metaOf({ window_days: count }),
+    metaOf({}),
+    metaOf({ fire_window_hours: count, earthquake_window_days: count }),
+  ]),
 });
 
 export function openApiSchema(schema: z.ZodType): ApiResponseSchemaHost['schema'] {

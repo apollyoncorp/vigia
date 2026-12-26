@@ -6,6 +6,10 @@ export interface Config {
   /** Header that carries the real client address. Set it only behind a proxy that overwrites it. */
   clientIpHeader: string | null;
   requestsPerMinute: number;
+  /** Host names, besides localhost, under which /mcp is served. */
+  mcpAllowedHosts: string[];
+  /** Host names, besides those, of web pages that may call /mcp from a browser. */
+  mcpAllowedOrigins: string[];
 }
 
 export const VERSION = (
@@ -26,7 +30,20 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
     host: env['HOST'] || '0.0.0.0',
     clientIpHeader: header || null,
     requestsPerMinute: readInteger(env, 'RATE_LIMIT_PER_MINUTE', 120, 1, 1_000_000),
+    mcpAllowedHosts: readNames(env, 'MCP_ALLOWED_HOSTS'),
+    mcpAllowedOrigins: readNames(env, 'MCP_ALLOWED_ORIGINS'),
   };
+}
+
+function readNames(env: NodeJS.ProcessEnv, name: string): string[] {
+  const values = (env[name] ?? '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  if (values.some((value) => !/^[a-z0-9.-]{1,253}$/.test(value))) {
+    throw new Error(`${name} must be host names without port, separated by commas`);
+  }
+  return values;
 }
 
 function readInteger(

@@ -31,6 +31,8 @@ export class InpeCollector {
 
   private readonly loaded = new Map<string, number>();
   private readonly daily = new Map<string, Validators>();
+  /** Files now in the window that had lines we could not read, and how many. */
+  private readonly unread = new Map<string, number>();
   private queue: Promise<void> = Promise.resolve();
   private readonly pending = new Set<FeedName>();
 
@@ -49,9 +51,10 @@ export class InpeCollector {
 
   /**
    * True when what is in memory may have holes: a feed that has not finished its first
-   * collection, one that failed last time, or a file of the window that could not be read.
+   * collection, one that failed last time, or a file or line of the window that could not be read.
    */
   get incomplete(): boolean {
+    if (this.unread.size > 0) return true;
     return Object.values(this.feeds).some(
       (feed) =>
         feed.lastSuccessAt === null || feed.consecutiveFailures > 0 || feed.filesMissing > 0,
@@ -93,7 +96,11 @@ export class InpeCollector {
       files.set(name, Date.UTC(+y!, +mo! - 1, +d!, +h!, +mi!));
     }
     if (files.size === 0) throw new Error('the listing names no file');
-    for (const [name, stamp] of this.loaded) if (stamp < oldest) this.loaded.delete(name);
+    for (const [name, stamp] of this.loaded) {
+      if (stamp >= oldest) continue;
+      this.loaded.delete(name);
+      this.unread.delete(name);
+    }
 
     const wanted = [...files]
       .filter(([name, stamp]) => stamp >= oldest && !this.loaded.has(name))
@@ -106,7 +113,7 @@ export class InpeCollector {
         const file = await this.download(`10min/${name}`, TEN_MINUTE_MAX_BYTES);
         if (file.kind !== 'ok') throw new Error(`${name} is not there`);
         const now = this.options.now();
-        this.take(parseTenMinute(file.body, this.places, now), oldest);
+        this.take(name, parseTenMinute(file.body, this.places, now), oldest);
         // An empty file still says that there was nothing to see at that time.
         this.seen(Math.min(stamp - PUBLISH_LAG_MS, now));
         this.loaded.set(name, stamp);
@@ -129,7 +136,11 @@ export class InpeCollector {
     const days = [0, 1, 2].map((back) =>
       new Date(now - back * 24 * HOUR_MS).toISOString().slice(0, 10).replaceAll('-', ''),
     );
-    for (const day of this.daily.keys()) if (!days.includes(day)) this.daily.delete(day);
+    for (const day of this.daily.keys()) {
+      if (days.includes(day)) continue;
+      this.daily.delete(day);
+      this.unread.delete(day);
+    }
     let worked = 0;
     let failed = 0;
     for (const [back, day] of days.entries()) {
@@ -142,7 +153,7 @@ export class InpeCollector {
         }
         if (file.kind === 'ok') {
           const parsed = parseDaily(file.body, this.places, this.options.now());
-          this.take(parsed, now - WINDOW_MS);
+          this.take(day, parsed, now - WINDOW_MS);
           if (parsed.newest !== null) this.seen(parsed.newest);
           this.daily.set(day, file.validators);
         }
@@ -157,8 +168,10 @@ export class InpeCollector {
     if (worked === 0) throw new Error('no daily file could be read');
   }
 
-  private take(parsed: Parsed, oldest: number): void {
+  private take(file: string, parsed: Parsed, oldest: number): void {
     this.rejectedLines += parsed.rejected;
+    if (parsed.rejected > 0) this.unread.set(file, parsed.rejected);
+    else this.unread.delete(file);
     for (const hotspot of parsed.hotspots) {
       if (hotspot.detectedAt >= oldest) this.store.add(hotspot);
     }

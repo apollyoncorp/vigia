@@ -6,7 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { SourceUnavailableError } from '../core/fires.service.js';
+import { SourceUnavailableError } from '../core/freshness.js';
 import { InvalidQueryError } from '../core/query.js';
 
 const CODES: Record<number, string> = {
@@ -30,7 +30,7 @@ export class ErrorFilter implements ExceptionFilter {
         .set('Retry-After', '60')
         .json({
           error: { code: 'source_unavailable', message: error.message },
-          meta: error.meta,
+          meta: error.meta as object,
         });
     } else if (error instanceof HttpException) {
       const status = error.getStatus();

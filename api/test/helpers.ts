@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { createCore, MESH_FILE } from '../src/core/index.js';
 import type { FetchLike } from '../src/core/inpe/http.js';
+import { INMET_URL } from '../src/core/inmet/source.js';
+import { USP_URL } from '../src/core/usp/source.js';
 import { Municipalities } from '../src/core/geo/municipalities.js';
 
 export const places = Municipalities.fromFile(MESH_FILE);
@@ -14,15 +16,28 @@ const NO_ROWS_DAILY = fixture('daily.csv').split('\n')[0] + '\n';
 
 export interface FakeInpe {
   down: boolean;
+  uspDown: boolean;
+  inmetDown: boolean;
+  usp: string;
+  inmet: string;
   requests: { url: string; headers: Record<string, string> }[];
   files: Map<string, string>;
   fetch: FetchLike;
 }
 
-/** Stands in for the INPE server: no test touches the internet. */
+function answer(down: boolean, body: string): Promise<Response> {
+  if (down) return Promise.reject(new Error('connect timeout'));
+  return Promise.resolve(new Response(body, { status: 200 }));
+}
+
+/** Stands in for the INPE, USP and INMET servers: no test touches the internet. */
 export function fakeInpe(): FakeInpe {
   const inpe: FakeInpe = {
     down: false,
+    uspDown: false,
+    inmetDown: false,
+    usp: fixture('usp.txt'),
+    inmet: fixture('inmet.json'),
     requests: [],
     files: new Map([
       ['10min/', '<a href="focos_10min_20260920_1200.csv">x</a>'],
@@ -34,6 +49,8 @@ export function fakeInpe(): FakeInpe {
     fetch: (url, init) => {
       const headers = init.headers as Record<string, string>;
       inpe.requests.push({ url, headers });
+      if (url.startsWith(USP_URL)) return answer(inpe.uspDown, inpe.usp);
+      if (url === INMET_URL) return answer(inpe.inmetDown, inpe.inmet);
       if (inpe.down) return Promise.reject(new Error('connect timeout'));
       const body = inpe.files.get(url.split('/focos/csv/')[1] ?? '');
       if (body === undefined) return Promise.resolve(new Response('', { status: 404 }));
@@ -64,5 +81,10 @@ export function setup(inpe = fakeInpe()) {
     await core.collector.collect('daily');
     await core.collector.collect('tenMinute');
   };
-  return { core, inpe, clock, errors, collect };
+  const collectAll = async () => {
+    await collect();
+    await core.usp.collect();
+    await core.inmet.collect();
+  };
+  return { core, inpe, clock, errors, collect, collectAll };
 }
