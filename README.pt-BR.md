@@ -104,7 +104,13 @@ Uma resposta real:
 ## Como ele trata o dado
 
 - O Vigia consulta o INPE de tempos em tempos (os arquivos de 10 minutos a cada 5 min, os diários a cada 15) e responde da memória. Seu pedido nunca espera pelo INPE.
-- Toda resposta diz a idade do dado. Depois de 90 minutos o status é `stale`.
+- Toda resposta diz a idade do dado, em `meta.sources[].status`:
+  - `ok`: tudo foi coletado e o dado é recente.
+  - `partial`: um dos tipos de arquivo ainda não completou a primeira coleta, falhou na última tentativa ou tem arquivo faltando. Pode haver focos que não aparecem.
+  - `stale`: o dado tem mais de 90 minutos. Também pode estar incompleto.
+  - `unavailable`: não há o que responder, e vem um 503.
+
+  Quando falta algo, a fonte traz também um `warning`, mesmo se o status for `stale`.
 - Sem dado para responder, vem um 503. Lista vazia nunca quer dizer "não há fogo".
 - Só o Brasil. Um fogo do outro lado da fronteira não é listado.
 - Foco é calor visto por satélite. Não confirma incêndio, e um mesmo fogo pode aparecer mais de uma vez.

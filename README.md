@@ -104,7 +104,13 @@ A real answer:
 ## How it treats the data
 
 - Vigia collects from INPE on a schedule (the 10 minute files every 5 minutes, the daily files every 15) and answers from memory. Your request never waits for INPE.
-- Every answer says how old the data is. After 90 minutes the status is `stale`.
+- Every answer says how old the data is, in `meta.sources[].status`:
+  - `ok`: everything was collected and the data is recent.
+  - `partial`: a feed has not finished its first collection, failed the last time, or a file is missing. There may be hot spots that are not listed.
+  - `stale`: the data is more than 90 minutes old. It may also be incomplete.
+  - `unavailable`: there is nothing to answer from, and you get a 503.
+
+  When something is missing, the source also carries a `warning`, even if the status is `stale`.
 - With no data to answer from, you get a 503. An empty list never stands in for "no fire".
 - Brazil only. A fire across the border is not listed.
 - A hot spot is heat seen by a satellite. It does not confirm a fire, and one fire can show up more than once.

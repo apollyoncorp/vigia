@@ -11,7 +11,12 @@ const source = z.strictObject({
   fetched_at: z.string().nullable(),
   data_as_of: z.string().nullable(),
   age_seconds: z.number().int().nullable(),
-  status: z.enum(['ok', 'stale', 'unavailable']),
+  status: z
+    .enum(['ok', 'partial', 'stale', 'unavailable'])
+    .describe(
+      'partial: something could not be collected, so hot spots may be missing. stale: the data is more than 90 minutes old. When both apply, the status is stale and warning is present.',
+    ),
+  warning: z.string().optional().describe('Present when hot spots may be missing'),
 });
 
 const meta = z.strictObject({

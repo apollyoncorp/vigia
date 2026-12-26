@@ -147,7 +147,13 @@ export class FireService {
       generated_at: isoSeconds(this.now()),
       window_hours: WINDOW_HOURS,
       sources: [
-        sourceMeta(INPE_SOURCE, this.collector.fetchedAt, this.collector.dataAsOf, this.now),
+        sourceMeta(
+          INPE_SOURCE,
+          this.collector.fetchedAt,
+          this.collector.dataAsOf,
+          this.collector.incomplete,
+          this.now,
+        ),
       ],
       notice: NOTICE,
     };

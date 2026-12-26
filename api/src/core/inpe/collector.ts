@@ -11,6 +11,8 @@ const DAILY_MAX_BYTES = 64 * 1024 * 1024;
 /** Observed: a file stamped 19:50 holds the detections of 19:30. */
 export const PUBLISH_LAG_MS = 20 * 60_000;
 const GIVE_UP_AFTER = 5;
+/** Just after midnight UTC the file of the new day may not be there yet. */
+const NEW_DAY_GRACE_MS = 3 * HOUR_MS;
 
 const FILE_NAME = /focos_10min_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})\.csv/g;
 
@@ -43,6 +45,17 @@ export class InpeCollector {
     const times = [this.feeds.tenMinute.lastSuccessAt, this.feeds.daily.lastSuccessAt];
     const known = times.filter((t) => t !== null);
     return known.length > 0 ? Math.max(...known) : null;
+  }
+
+  /**
+   * True when what is in memory may have holes: a feed that has not finished its first
+   * collection, one that failed last time, or a file of the window that could not be read.
+   */
+  get incomplete(): boolean {
+    return Object.values(this.feeds).some(
+      (feed) =>
+        feed.lastSuccessAt === null || feed.consecutiveFailures > 0 || feed.filesMissing > 0,
+    );
   }
 
   /** One collection at a time. A feed already waiting for its turn is not queued twice. */
@@ -119,11 +132,14 @@ export class InpeCollector {
     for (const day of this.daily.keys()) if (!days.includes(day)) this.daily.delete(day);
     let worked = 0;
     let failed = 0;
-    for (const day of days) {
+    for (const [back, day] of days.entries()) {
       try {
         const path = `diario/Brasil/focos_diario_br_${day}.csv`;
         const file = await this.download(path, DAILY_MAX_BYTES, this.daily.get(day));
-        if (file.kind === 'not-found') continue;
+        if (file.kind === 'not-found') {
+          if (back > 0 || now % (24 * HOUR_MS) >= NEW_DAY_GRACE_MS) failed++;
+          continue;
+        }
         if (file.kind === 'ok') {
           const parsed = parseDaily(file.body, this.places, this.options.now());
           this.take(parsed, now - WINDOW_MS);

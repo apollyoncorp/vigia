@@ -14,6 +14,17 @@ export class StatusController {
     @Inject(OPENAPI) private readonly openapi: { document?: object },
   ) {}
 
+  @Get()
+  @ApiExcludeEndpoint()
+  index() {
+    return {
+      name: 'Vigia',
+      version: VERSION,
+      endpoints: ['/v1/fires', '/v1/fires/summary', '/v1/status', '/openapi.json'],
+      repository: 'https://github.com/apollyoncorp/vigia',
+    };
+  }
+
   @Get('v1/status')
   @ApiOperation({ summary: 'Age and health of the data' })
   @ApiResponse({ status: 200, description: 'State of the source', schema: openApiSchema(status) })

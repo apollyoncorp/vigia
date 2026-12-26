@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SourceUnavailableError } from '../src/core/fires.service.js';
+import { INCOMPLETE_WARNING } from '../src/core/freshness.js';
 import { InvalidQueryError } from '../src/core/query.js';
-import { BARRETOS, setup } from './helpers.js';
+import { BARRETOS, fakeInpe, setup } from './helpers.js';
 
 const near = { lat: String(BARRETOS.lat), lon: String(BARRETOS.lon), radius_km: '100' };
 const MINUTE = 60_000;
@@ -170,6 +171,112 @@ describe('age of the data', () => {
     inpe.files = new Map([['10min/', '<html>maintenance</html>']]);
     await collect();
     expect(() => core.fires.search({})).toThrow(SourceUnavailableError);
+  });
+});
+
+describe('incomplete data', () => {
+  const source = (core: ReturnType<typeof setup>['core']) => core.fires.search({}).meta.sources[0]!;
+  const listing = (...stamps: string[]) =>
+    stamps.map((stamp) => `<a href="focos_10min_${stamp}.csv">x</a>`).join('');
+  const failing = (inpe: ReturnType<typeof setup>['inpe'], path: string) => {
+    const real = inpe.fetch;
+    const state = { on: true };
+    inpe.fetch = (url, init) =>
+      state.on && url.includes(path) ? Promise.reject(new Error('down')) : real(url, init);
+    return state;
+  };
+  const context = (path: string) => {
+    const inpe = fakeInpe();
+    const down = failing(inpe, path);
+    return { down, ...setup(inpe) };
+  };
+
+  it('is ok when everything was collected', async () => {
+    const { core, collect } = setup();
+    await collect();
+    expect(source(core).status).toBe('ok');
+    expect(source(core)).not.toHaveProperty('warning');
+  });
+
+  it.each(['/10min/', '/diario/'])('says partial when only %s is down', async (path) => {
+    const { core, collect, down } = context(path);
+    await collect();
+    expect(source(core)).toMatchObject({ status: 'partial', warning: INCOMPLETE_WARNING });
+    expect(core.fires.summary({}).meta.sources[0]?.status).toBe('partial');
+    down.on = false;
+    await collect();
+    expect(source(core).status).toBe('ok');
+  });
+
+  it('says partial when a feed that worked fails the next time', async () => {
+    const { core, collect, down } = context('/10min/');
+    down.on = false;
+    await collect();
+    down.on = true;
+    await collect();
+    expect(source(core).status).toBe('partial');
+  });
+
+  it('says partial while a file is missing and goes back to ok when it arrives', async () => {
+    const { core, inpe, collect } = setup();
+    inpe.files.set('10min/', listing('20260920_1150', '20260920_1200'));
+    await collect();
+    expect(source(core).status).toBe('partial');
+    expect(core.fires.status().feeds.ten_minute.files_missing).toBe(1);
+    inpe.files.set('10min/focos_10min_20260920_1150.csv', 'lat,lon,satelite,data\n');
+    await collect();
+    expect(source(core).status).toBe('ok');
+  });
+
+  it('says partial when one of the daily files cannot be read', async () => {
+    const { core, inpe, collect } = setup();
+    inpe.files.set('diario/Brasil/focos_diario_br_20260919.csv', '<html>error</html>');
+    await collect();
+    expect(source(core).status).toBe('partial');
+  });
+
+  it('says partial while the first 10 minute collection is still running', async () => {
+    const inpe = fakeInpe();
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const real = inpe.fetch;
+    inpe.fetch = async (url, init) => {
+      if (url.includes('/10min/')) await gate;
+      return real(url, init);
+    };
+    const { core } = setup(inpe);
+    await core.collector.collect('daily');
+    const running = core.collector.collect('tenMinute');
+    expect(source(core).status).toBe('partial');
+    release();
+    await running;
+    expect(source(core).status).toBe('ok');
+  });
+
+  it('keeps the warning when the data is also stale', async () => {
+    const { core, clock, collect, down } = context('/10min/');
+    await collect();
+    down.on = true;
+    clock.now += 2 * HOUR;
+    expect(source(core)).toMatchObject({ status: 'stale', warning: INCOMPLETE_WARNING });
+  });
+
+  it('does not mind that the file of a new day is not there yet', async () => {
+    const { core, inpe, clock, collect } = setup();
+    clock.now = Date.parse('2026-09-21T00:30:00Z');
+    inpe.files.set('10min/', listing('20260920_1200', '20260921_0020'));
+    inpe.files.set('10min/focos_10min_20260921_0020.csv', 'lat,lon,satelite,data\n');
+    await collect();
+    expect(core.fires.status().feeds.daily.files_missing).toBe(0);
+    expect(source(core).status).toBe('ok');
+  });
+
+  it('counts it as missing later in the day', async () => {
+    const { core, inpe, collect } = setup();
+    inpe.files.delete('diario/Brasil/focos_diario_br_20260920.csv');
+    await collect();
+    expect(core.fires.status().feeds.daily.files_missing).toBe(1);
+    expect(source(core).status).toBe('partial');
   });
 });
 

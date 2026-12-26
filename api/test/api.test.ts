@@ -67,6 +67,16 @@ describe('HTTP API', () => {
     expect(health.body).toMatchObject({ meta: { sources: [{ status: 'unavailable' }] } });
   });
 
+  it('says at the root what there is', async () => {
+    const { http } = await start();
+    const response = await http.get('/').expect(200);
+    expect(response.body).toMatchObject({
+      name: 'Vigia',
+      endpoints: ['/v1/fires', '/v1/fires/summary', '/v1/status', '/openapi.json'],
+      repository: 'https://github.com/apollyoncorp/vigia',
+    });
+  });
+
   it('publishes an OpenAPI document with the parameters', async () => {
     const { http } = await start();
     const response = await http.get('/openapi.json').expect(200);
