@@ -1,0 +1,5 @@
+dist
+node_modules
+public/map
+src/components/ui
+package-lock.json

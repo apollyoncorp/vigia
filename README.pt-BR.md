@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-Uma API aberta e um servidor MCP, e depois um mapa, que respondem a uma pergunta sobre o Brasil: **tem fogo, tremor ou aviso de tempo perto daqui?** Pergunte por cidade, ou por um ponto e um raio. Sem chave e sem cadastro.
+Uma API aberta, um servidor MCP e um mapa que respondem a uma pergunta sobre o Brasil: **tem fogo, tremor ou aviso de tempo perto daqui?** Pergunte por cidade, ou por um ponto e um raio. Sem chave e sem cadastro.
 
-**Estado:** a API e o servidor MCP funcionam e você pode rodar os seus. Ainda não há endereço público. O mapa não foi feito.
+**Estado:** a API, o servidor MCP e as telas funcionam e você pode rodar os seus. Ainda não há endereço público.
 
 ## Como rodar
 
@@ -137,6 +137,25 @@ No Claude Code: `claude mcp add --transport http vigia http://localhost:3000/mcp
 
 Uma ferramenta devolve no máximo 50 linhas e diz o total. Só atende pedidos cujo `Host` seja `localhost` ou esteja em `MCP_ALLOWED_HOSTS`, aceita uma mensagem por requisição e divide o limite de requisições com a API.
 
+## As telas
+
+Com a API rodando na porta 3000, em outro terminal:
+
+```sh
+cd web
+npm ci --ignore-scripts
+API_PROXY_TARGET=http://127.0.0.1:3000 npm run dev
+```
+
+Abra `http://localhost:5311` para ver o mapa. `npm run build` grava os arquivos estáticos em `web/dist`; `VITE_API_URL` define o endereço de uma API servida em outro lugar.
+
+### Vazou
+
+`http://localhost:5311/vazou` é uma segunda página do mesmo projeto, sobre vazamento de dados, e não tem a ver com o mapa.
+
+- **E-mail:** o endereço vai do seu navegador direto ao [XposedOrNot](https://xposedornot.com/), e a página lista os vazamentos em que ele apareceu. Vazamentos marcados como sensíveis nunca aparecem.
+- **Senha:** o navegador gera um código SHA-1 e envia só os 5 primeiros caracteres ao [Have I Been Pwned](https://haveibeenpwned.com/Passwords). A senha não sai do seu aparelho, e nenhuma senha vazada é mostrada.
+
 ## O que ele responde
 
 | | Fonte | O que você recebe |
@@ -172,9 +191,9 @@ Uma ferramenta devolve no máximo 50 linhas e diz o total. Só atende pedidos cu
 
 1. Fogo: o coletor do INPE, a busca por cidade e raio e a API HTTP. **Feito.**
 2. Tremores, avisos de tempo, a consulta única "perto daqui" e o servidor MCP. **Feito.**
-3. O mapa e a primeira versão pública.
+3. O mapa. **Feito.** A primeira versão pública é o próximo passo.
 
-A API é escrita em TypeScript com NestJS, o mapa com React e Vite. O visual está em [docs/design.md](docs/design.md), em inglês.
+A API é escrita em TypeScript com NestJS, as telas com React, Vite, Tailwind e shadcn/ui. O visual está em [docs/design.md](docs/design.md), em inglês.
 
 ## Licença
 

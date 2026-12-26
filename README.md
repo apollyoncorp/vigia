@@ -2,9 +2,9 @@
 
 [Português](README.pt-BR.md)
 
-An open API, and later an MCP server and a map, that answer one question about Brazil: **is there fire, an earthquake or a weather warning near here?** Ask by city, or by a point and a radius. No key, no sign-up.
+An open API, an MCP server and a map that answer one question about Brazil: **is there fire, an earthquake or a weather warning near here?** Ask by city, or by a point and a radius. No key, no sign-up.
 
-**State:** the API and the MCP server work and you can run them yourself. There is no public address yet. The map is not built.
+**State:** the API, the MCP server and the web pages work and you can run them yourself. There is no public address yet.
 
 ## Run it
 
@@ -137,6 +137,25 @@ With Claude Code: `claude mcp add --transport http vigia http://localhost:3000/m
 
 A tool returns at most 50 rows and says the total. It answers only requests whose `Host` is `localhost` or listed in `MCP_ALLOWED_HOSTS`, takes one message per request, and shares the rate limit of the API.
 
+## The web pages
+
+With the API running on port 3000, in another terminal:
+
+```sh
+cd web
+npm ci --ignore-scripts
+API_PROXY_TARGET=http://127.0.0.1:3000 npm run dev
+```
+
+Open `http://localhost:5311` for the map. `npm run build` writes the static files to `web/dist`; `VITE_API_URL` sets the address of an API served elsewhere.
+
+### Vazou
+
+`http://localhost:5311/vazou` is a second page from the same project, about data leaks, not about the map. It is in Portuguese.
+
+- **E-mail:** the address goes from your browser straight to [XposedOrNot](https://xposedornot.com/), and the page lists the breaches it appeared in. Breaches marked as sensitive are never shown.
+- **Password:** the browser makes a SHA-1 hash and sends only its first 5 characters to [Have I Been Pwned](https://haveibeenpwned.com/Passwords). The password never leaves your machine, and no leaked password is ever shown.
+
 ## What it answers
 
 | | Source | What you get |
@@ -172,9 +191,9 @@ A tool returns at most 50 rows and says the total. It answers only requests whos
 
 1. Fire: the INPE collector, search by city and radius, and the HTTP API. **Done.**
 2. Earthquakes, weather warnings, one "near here" query, and the MCP server. **Done.**
-3. The map and the first public version.
+3. The map. **Done.** The first public version is next.
 
-The API is written in TypeScript with NestJS, the map with React and Vite. The look is described in [docs/design.md](docs/design.md).
+The API is written in TypeScript with NestJS, the pages with React, Vite, Tailwind and shadcn/ui. The look is described in [docs/design.md](docs/design.md).
 
 ## License
 
