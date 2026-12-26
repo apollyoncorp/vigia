@@ -46,7 +46,11 @@ export class ErrorFilter implements ExceptionFilter {
         error: {
           code: CODES[status] ?? 'request_refused',
           message:
-            status === 429 ? 'Too many requests. Wait and try again.' : 'Nothing answers here.',
+            status === 429
+              ? 'Too many requests. Wait and try again.'
+              : status === 403
+                ? 'This page is not allowed to search.'
+                : 'Nothing answers here.',
         },
       });
     } else {
