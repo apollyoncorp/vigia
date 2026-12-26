@@ -84,6 +84,7 @@ describe('HTTP API', () => {
         '/v1/nearby',
         '/v1/fires',
         '/v1/fires/summary',
+        '/v1/fires/map',
         '/v1/earthquakes',
         '/v1/warnings',
         '/v1/status',
@@ -103,6 +104,7 @@ describe('HTTP API', () => {
     expect(Object.keys(paths).sort()).toEqual([
       '/v1/earthquakes',
       '/v1/fires',
+      '/v1/fires/map',
       '/v1/fires/summary',
       '/v1/nearby',
       '/v1/status',
