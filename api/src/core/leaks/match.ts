@@ -20,6 +20,9 @@ export interface ListedBreach {
 /** Second levels under a country code, which are not the name of a site. */
 const SECOND_LEVEL = new Set(['com', 'co', 'net', 'org', 'gov', 'edu']);
 
+/** Adult and dating sites that neither public list marks as sensitive. Checked on 2026-12-26. */
+const ALSO_SENSITIVE = ['myvidster.com', 'knuddels.de'];
+
 export const plain = (text: string): string =>
   text
     .normalize('NFKD')
@@ -64,6 +67,11 @@ export class BreachIndex {
         for (const name of names) add(this.openNames, name, entry);
         if (entry.domain) add(this.openDomains, entry.domain, entry);
       }
+    }
+    for (const domain of ALSO_SENSITIVE) {
+      this.sensitiveDomains.push(domain);
+      this.sensitiveNames.add(plain(domain));
+      this.sensitiveNames.add(siteName(domain));
     }
     this.sensitiveNames.delete('');
   }

@@ -282,6 +282,17 @@ describe('matching a source to the lists', () => {
     expect(index.isSensitive(source)).toBe(true);
   });
 
+  it.each(['MyVidster.com', 'Knuddels'])(
+    'treats %s as sensitive although the lists do not mark it',
+    (source) => {
+      const index = new BreachIndex([
+        entry('MyVidster', 'myvidster.com', false),
+        entry('Knuddels', 'knuddels.de', false),
+      ]);
+      expect(index.isSensitive(source)).toBe(true);
+    },
+  );
+
   it('names a source only when it is certainly the listed one', () => {
     expect(index.find('Shop.com')).toHaveLength(1);
     expect(index.find('shop')).toHaveLength(1);
