@@ -11,10 +11,7 @@
           "detected_at": "2026-12-25T16:15:00Z",
           "satellite": "NOAA-21",
           "state": "SP",
-          "municipality": {
-            "ibge_code": 3505500,
-            "name": "Barretos"
-          },
+          "municipality": { "ibge_code": 3505500, "name": "Barretos" },
           "biome": "Cerrado",
           "frp": 2.8,
           "distance_km": 13.8,
@@ -27,10 +24,7 @@
           "detected_at": "2026-12-26T17:38:00Z",
           "satellite": "NOAA-21",
           "state": "SP",
-          "municipality": {
-            "ibge_code": 3505500,
-            "name": "Barretos"
-          },
+          "municipality": { "ibge_code": 3505500, "name": "Barretos" },
           "biome": "Cerrado",
           "frp": 14.3,
           "distance_km": 16.8,
@@ -59,17 +53,17 @@
           "side": "northeast"
         },
         {
-          "id": "usp2026xqio",
-          "occurred_at": "2026-12-03T05:49:51Z",
-          "latitude": -20.5488,
-          "longitude": -48.5405,
-          "magnitude": 1.2,
+          "id": "usp2026wtsq",
+          "occurred_at": "2026-11-20T20:46:55Z",
+          "latitude": -20.5481,
+          "longitude": -48.5411,
+          "magnitude": 0.7,
           "magnitude_type": "Mw(se)",
-          "depth_km": 0.39,
+          "depth_km": 0.47,
           "place": "Barretos/SP",
           "state": "SP",
           "distance_km": 3,
-          "bearing_deg": 72,
+          "bearing_deg": 70,
           "side": "east"
         }
       ]
@@ -79,6 +73,88 @@
       "source_id": "inmet",
       "count": 3,
       "items": [
+        {
+          "id": 56826,
+          "event": "Onda de Calor",
+          "severity": "Grande Perigo",
+          "level": "great_danger",
+          "starts_at": "2026-12-23T15:25:00Z",
+          "ends_at": "2026-12-28T21:00:00Z",
+          "in_force": true,
+          "hail": false,
+          "risks": [
+            "Risco à saúde. Temperatura 5ºC acima da média por período maior do que 5 dias."
+          ],
+          "instructions": ["Contate a Defesa Civil (telefone: 199)."],
+          "area": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [-45.70818, -8.570372],
+                [-44.829366, -6.947284],
+                [-44.270124, -6.471113],
+                [-42.991848, -5.835525],
+                [-40.99454, -5.676512],
+                [-39.157022, -5.795776],
+                [-37.718962, -6.986944],
+                [-37.23961, -7.343727],
+                [-37.958635, -9.241409],
+                [-39.876053, -12.536682],
+                [-41.11438, -13.548689],
+                [-41.593731, -16.327892],
+                [-41.593731, -18.197381],
+                [-40.794812, -19.369984],
+                [-40.195621, -20.30955],
+                [-40.803223, -21.16088],
+                [-41.034485, -22.097445],
+                [-41.753515, -22.430229],
+                [-41.913299, -22.983094],
+                [-43.461914, -23.094416],
+                [-45.148939, -23.533708],
+                [-45.069044, -23.936034],
+                [-45.828019, -23.972546],
+                [-47.785376, -23.460423],
+                [-50.581606, -21.689643],
+                [-52.459074, -20.94523],
+                [-57.536365, -18.746508],
+                [-57.428594, -18.039593],
+                [-58.089728, -17.314471],
+                [-58.349354, -16.858086],
+                [-58.103679, -16.157118],
+                [-56.134114, -15.370828],
+                [-54.066731, -15.320775],
+                [-52.29929, -15.598031],
+                [-49.662847, -16.289545],
+                [-47.785376, -16.366231],
+                [-47.026401, -15.790357],
+                [-47.066351, -13.70401],
+                [-46.626944, -11.168119],
+                [-45.70818, -8.570372]
+              ]
+            ]
+          },
+          "states": [
+            "AL",
+            "BA",
+            "CE",
+            "DF",
+            "ES",
+            "GO",
+            "MA",
+            "MG",
+            "MS",
+            "MT",
+            "PB",
+            "PE",
+            "PI",
+            "RJ",
+            "RN",
+            "SP",
+            "TO"
+          ],
+          "municipality_count": 2257,
+          "distance_km": 0
+        },
         {
           "id": 56869,
           "event": "Tempestade",
@@ -410,11 +486,9 @@
       "hail": true
     }
   },
-  "pagination": {
-    "limit": 2
-  },
+  "pagination": { "limit": 2 },
   "meta": {
-    "generated_at": "2026-12-26T21:53:19Z",
+    "generated_at": "2026-12-26T22:07:26Z",
     "fire_window_hours": 48,
     "earthquake_window_days": 365,
     "sources": [
@@ -423,9 +497,9 @@
         "name": "INPE, Programa Queimadas",
         "url": "https://terrabrasilis.dpi.inpe.br/queimadas/portal/",
         "credit": "Source: INPE (Instituto Nacional de Pesquisas Espaciais), Programa Queimadas.",
-        "fetched_at": "2026-12-26T21:53:19Z",
-        "data_as_of": "2026-12-26T21:30:00Z",
-        "age_seconds": 1399,
+        "fetched_at": "2026-12-26T22:05:34Z",
+        "data_as_of": "2026-12-26T21:40:00Z",
+        "age_seconds": 1646,
         "status": "ok"
       },
       {
@@ -433,9 +507,9 @@
         "name": "Centro de Sismologia, USP",
         "url": "https://www.moho.iag.usp.br/",
         "credit": "Source: Centro de Sismologia da USP and Rede Sismografica Brasileira.",
-        "fetched_at": "2026-12-26T21:53:19Z",
-        "data_as_of": "2026-12-26T21:53:19Z",
-        "age_seconds": 0,
+        "fetched_at": "2026-12-26T22:05:31Z",
+        "data_as_of": "2026-12-26T22:05:31Z",
+        "age_seconds": 115,
         "status": "ok"
       },
       {
@@ -443,9 +517,9 @@
         "name": "INMET, Alert-AS",
         "url": "https://avisos.inmet.gov.br/",
         "credit": "Source: INMET (Instituto Nacional de Meteorologia).",
-        "fetched_at": "2026-12-26T21:53:19Z",
-        "data_as_of": "2026-12-26T21:53:19Z",
-        "age_seconds": 0,
+        "fetched_at": "2026-12-26T22:05:28Z",
+        "data_as_of": "2026-12-26T22:05:28Z",
+        "age_seconds": 118,
         "status": "ok"
       }
     ],
