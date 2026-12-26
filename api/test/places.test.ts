@@ -18,6 +18,7 @@ const CONFIG: Config = {
   requestsPerMinute: 1000,
   mcpAllowedHosts: [],
   mcpAllowedOrigins: [],
+  leaks: null,
 };
 const HERE = `lat=${BARRETOS.lat}&lon=${BARRETOS.lon}`;
 const MINUTE = 60_000;

@@ -1,0 +1,73 @@
+{
+ "success": true,
+ "found": 11,
+ "fields": [
+  "password",
+  "address",
+  "city",
+  "company_name",
+  "country",
+  "dob",
+  "first_name",
+  "gender",
+  "ip",
+  "ip1",
+  "ip2",
+  "last_name",
+  "middle_name",
+  "name",
+  "origin",
+  "phone",
+  "profile_name",
+  "ssn",
+  "state",
+  "username",
+  "zip"
+ ],
+ "sources": [
+  {
+   "name": "Doordash.com",
+   "date": "2026-10"
+  },
+  {
+   "name": "Carhartt.com",
+   "date": "2026-08"
+  },
+  {
+   "name": "Spectrum.com",
+   "date": "2026-05"
+  },
+  {
+   "name": "Twitter.com (scraping data)",
+   "date": "2022-01"
+  },
+  {
+   "name": "Sencha.com",
+   "date": "2020-09"
+  },
+  {
+   "name": "Zynga.com",
+   "date": "2019-09"
+  },
+  {
+   "name": "Dailymotion.com",
+   "date": "2016-10"
+  },
+  {
+   "name": "CouponMom / ArmorGames",
+   "date": "2014-02"
+  },
+  {
+   "name": "Fling.com",
+   "date": "2011-03"
+  },
+  {
+   "name": "Learnable.com",
+   "date": ""
+  },
+  {
+   "name": "Stealer Logs",
+   "date": ""
+  }
+ ]
+}

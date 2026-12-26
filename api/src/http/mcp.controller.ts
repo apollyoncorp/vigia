@@ -10,6 +10,7 @@ import {
 import type { Config } from '../config.js';
 import type { Core } from '../core/index.js';
 import { createMcpServer } from '../mcp/server.js';
+import { readBody } from './body.js';
 import { RateLimitGuard } from './rate-limit.guard.js';
 import { CONFIG, CORE } from './tokens.js';
 
@@ -78,18 +79,6 @@ export class McpController {
     }
     await this.serve(req as Parameters<typeof this.serve>[0], res, message);
   }
-}
-
-async function readBody(req: IncomingMessage, maxBytes: number): Promise<string | null> {
-  if (Number(req.headers['content-length']) > maxBytes) return null;
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > maxBytes) return null;
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString('utf8');
 }
 
 function refuse(res: ServerResponse, status: number, message: string): void {
