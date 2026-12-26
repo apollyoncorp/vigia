@@ -258,3 +258,27 @@ describe('nearby', () => {
     }
   });
 });
+
+describe('unreadable lines in an INPE file', () => {
+  it('mark the data partial until the file is read whole or leaves the window', async () => {
+    const context = setup();
+    const name = '10min/focos_10min_20260920_1200.csv';
+    context.inpe.files.set(name, `${fixture('10min.csv')}broken\n`);
+    await context.collect();
+    expect(context.core.fires.status().meta.sources[0]?.status).toBe('partial');
+    context.clock.now = NOW + 49 * 60 * MINUTE;
+    context.inpe.files.set('10min/', '<a href="focos_10min_20260922_1200.csv">x</a>');
+    context.inpe.files.set(
+      '10min/focos_10min_20260922_1200.csv',
+      fixture('10min.csv').split('\n')[0]!,
+    );
+    for (const day of ['20260922', '20260921', '20260920']) {
+      context.inpe.files.set(
+        `diario/Brasil/focos_diario_br_${day}.csv`,
+        `${fixture('daily.csv').split('\n')[0]}\n`,
+      );
+    }
+    await context.collect();
+    expect(context.core.collector.incomplete).toBe(false);
+  });
+});
