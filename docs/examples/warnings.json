@@ -1,0 +1,71 @@
+{
+  "data": [
+    {
+      "id": 56874,
+      "event": "Tempestade",
+      "severity": "Perigo Potencial",
+      "level": "potential_danger",
+      "starts_at": "2026-12-30T03:00:00Z",
+      "ends_at": "2026-12-31T02:59:00Z",
+      "in_force": false,
+      "hail": true,
+      "risks": [
+        "Chuva entre 20 e 30 mm/h ou até 50 mm/dia, ventos intensos (40-60 km/h), e queda de granizo. Baixo risco de corte de energia elétrica, estragos em plantações, queda de galhos de árvores e de alagamentos."
+      ],
+      "instructions": [
+        "Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há leve risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda).",
+        "Evite usar aparelhos eletrônicos ligados à tomada.",
+        "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."
+      ],
+      "area": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-57.524414, -9.18887],
+            [-54.975586, -7.885147],
+            [-52.69043, -6.620957],
+            [-50.756836, -5.922045],
+            [-48.999023, -5.309766],
+            [-47.944336, -5.309766],
+            [-46.054688, -6.795535],
+            [-44.824219, -8.05923],
+            [-44.34082, -9.232249],
+            [-44.824219, -10.271681],
+            [-45.571289, -10.617418],
+            [-46.40625, -11.566144],
+            [-47.548828, -11.824341],
+            [-49.174805, -11.953349],
+            [-51.064453, -12.082296],
+            [-53.657227, -11.566144],
+            [-55.942383, -10.790141],
+            [-57.612305, -9.795678],
+            [-57.524414, -9.18887]
+          ]
+        ]
+      },
+      "states": ["BA", "MA", "MT", "PA", "PI", "TO"],
+      "municipality_count": 222
+    }
+  ],
+  "pagination": {
+    "total": 13,
+    "limit": 1,
+    "offset": 0
+  },
+  "meta": {
+    "generated_at": "2026-12-26T21:53:19Z",
+    "sources": [
+      {
+        "id": "inmet",
+        "name": "INMET, Alert-AS",
+        "url": "https://avisos.inmet.gov.br/",
+        "credit": "Source: INMET (Instituto Nacional de Meteorologia).",
+        "fetched_at": "2026-12-26T21:53:19Z",
+        "data_as_of": "2026-12-26T21:53:19Z",
+        "age_seconds": 0,
+        "status": "ok"
+      }
+    ],
+    "notice": "Official INMET warnings in force or announced. A warning is a forecast, not a report that it happened. This is not an emergency service: call 193 or 199."
+  }
+}
