@@ -13,6 +13,17 @@ export type Download =
 
 export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
+/** The source answered, with a status that is no use. The message never carries the address. */
+export class HttpStatusError extends Error {
+  override name = 'HttpStatusError';
+  constructor(
+    source: string,
+    readonly status: number,
+  ) {
+    super(`${source} answered ${status}`);
+  }
+}
+
 export async function fetchText(
   fetchFn: FetchLike,
   url: string,
@@ -22,6 +33,7 @@ export async function fetchText(
     userAgent: string;
     maxBytes: number;
     validators?: Validators;
+    timeoutMs?: number;
   },
 ): Promise<Download> {
   const headers: Record<string, string> = { 'User-Agent': options.userAgent };
@@ -32,13 +44,13 @@ export async function fetchText(
   const response = await fetchFn(url, {
     headers,
     redirect: 'error',
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
   });
   if (response.status !== 200) {
     await response.body?.cancel();
     if (response.status === 304) return { kind: 'not-modified' };
     if (response.status === 404) return { kind: 'not-found' };
-    throw new Error(`${options.source} answered ${response.status}`);
+    throw new HttpStatusError(options.source, response.status);
   }
   const validators: Validators = {};
   const etag = response.headers.get('etag');

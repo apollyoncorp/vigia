@@ -156,6 +156,33 @@ Open `http://localhost:5311` for the map. `npm run build` writes the static file
 - **E-mail:** the address goes from your browser straight to [XposedOrNot](https://xposedornot.com/), and the page lists the breaches it appeared in. Breaches marked as sensitive are never shown.
 - **Password:** the browser makes a SHA-1 hash and sends only its first 5 characters to [Have I Been Pwned](https://haveibeenpwned.com/Passwords). The password never leaves your machine, and no leaked password is ever shown.
 
+## Searching leaks by e-mail
+
+Off by default. With `LEAK_SEARCH=on`, the server also answers `POST /v1/leaks/email`, a second source for the Vazou page: the public API of [LeakCheck](https://leakcheck.io/), which does not accept calls from a browser.
+
+```sh
+LEAK_SEARCH=on LEAK_ALLOWED_ORIGINS=http://localhost:5311 npm start
+
+curl -X POST http://localhost:3000/v1/leaks/email \
+  -H 'Origin: http://localhost:5311' -H 'Content-Type: application/json' \
+  -d '{"email":"test@example.com"}'
+```
+
+| Variable | Default | |
+|---|---|---|
+| `LEAK_SEARCH` | `off` | `on` adds the route |
+| `LEAK_ALLOWED_ORIGINS` | none | Origins of the pages that may search, separated by commas. Required when on |
+| `LEAK_LIMIT_PER_MINUTE` | `5` | Searches per client |
+
+- The body is `{"email_hash": "..."}`, the SHA-256 of the address in lower case (24 or 64 hex characters), or `{"email": "..."}`. Send the hash and the address never reaches the server. Either way LeakCheck receives only 24 characters of the hash. A hash of an e-mail address can be guessed, so treat it as personal data too.
+- Nothing about a search is logged, cached or stored. The route is not in the OpenAPI document or in the MCP server.
+- The answer has `found`, `leaks` (name, month, `password_listed`, and the ids in the XposedOrNot and Have I Been Pwned lists), `unnamed` (how many, and their months), `data_types`, `notice` and `sources`.
+- A breach is named only when it is in the public list of XposedOrNot or of Have I Been Pwned and not marked as sensitive there. The others are only counted. Sensitive ones are neither named nor counted, and `notice` says so in every answer. `data_types` belongs to all breaches together, never to one site.
+- `503` (`busy`, `source_limited` or `source_unavailable`) means the search was not done. It never means that nothing was found. `429` is the limit of the client, `403` an origin that is not allowed.
+- LeakCheck allows one request a second, so the server queues a few and refuses the rest. Run one replica.
+- The `Origin` check keeps other web pages out. A program can forge it, and then only the limits hold it back.
+- A page that shows these results must show a "Powered by LeakCheck" link, and a link to [Have I Been Pwned](https://haveibeenpwned.com/), whose breach list is under CC BY 4.0.
+
 ## What it answers
 
 | | Source | What you get |

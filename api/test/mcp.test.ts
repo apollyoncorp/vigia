@@ -14,6 +14,7 @@ const CONFIG: Config = {
   requestsPerMinute: 1000,
   mcpAllowedHosts: ['vigia.example'],
   mcpAllowedOrigins: ['app.example'],
+  leaks: null,
 };
 const HEADERS = {
   'Content-Type': 'application/json',
