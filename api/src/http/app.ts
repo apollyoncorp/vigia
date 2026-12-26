@@ -8,6 +8,7 @@ import { type Config, VERSION } from '../config.js';
 import type { Core } from '../core/index.js';
 import { CollectService } from './collect.service.js';
 import { ErrorFilter } from './error.filter.js';
+import { FireMapService } from './fire-map.service.js';
 import { FiresController } from './fires.controller.js';
 import { McpController } from './mcp.controller.js';
 import { PlacesController } from './places.controller.js';
@@ -37,6 +38,7 @@ class AppModule {
         { provide: CONFIG, useValue: options.config },
         { provide: CORE, useValue: options.core },
         { provide: OPENAPI, useValue: openapi },
+        FireMapService,
         ...(options.schedule ? [CollectService] : []),
       ],
     };

@@ -24,6 +24,7 @@ export class StatusController {
         '/v1/nearby',
         '/v1/fires',
         '/v1/fires/summary',
+        '/v1/fires/map',
         '/v1/earthquakes',
         '/v1/warnings',
         '/v1/status',
