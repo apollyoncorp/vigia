@@ -1,0 +1,6 @@
+#EventID|Time|Latitude|Longitude|Depth/km|Author|Catalog|Contributor|ContributorID|MagType|Magnitude|MagAuthor|EventLocationName|EventType
+usp2026aaaa|2026-09-10T03:00:00.5|-20.5475|-48.5434|0.03|x||USP|usp2026aaaa|Mw(se)|1.2222|x|Barretos/SP|earthquake
+usp2026aaab|2026-08-06T04:31:00|-25.3257|-43.7302|0.0|x||USP|usp2026aaab|mR|2.22|x|Plataforma Continental/SP|earthquake
+usp2026aaac|2026-09-01T00:00:00|-12.5|-72.5|100.0|x||USP|usp2026aaac|mb|4.5|x|Central Peru|earthquake
+usp2026aaad|2026-09-02T00:00:00|-20.05|-43.97|0.0|x||USP|usp2026aaad|mR|2.4|x|Ibirite/MG|quarry blast
+usp2025aaae|2025-10-01T00:00:00|-22.6143|-43.2084|0.0|x||USP|usp2025aaae|MLv|3.5|x|Petropolis/RJ|earthquake

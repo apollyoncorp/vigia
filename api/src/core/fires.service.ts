@@ -1,10 +1,18 @@
 import { bearingDeg, distanceKm, type Side, sideOf } from './geo/distance.js';
 import type { Municipalities } from './geo/municipalities.js';
-import { INPE_SOURCE, isoSeconds, type SourceMeta, sourceMeta } from './freshness.js';
+import {
+  INPE_SOURCE,
+  isoSeconds,
+  type SourceMeta,
+  sourceMeta,
+  SourceUnavailableError,
+} from './freshness.js';
 import type { InpeCollector } from './inpe/collector.js';
 import { type FireQuery, parseFireQuery } from './query.js';
 import type { HotspotStore } from './store.js';
 import { type Clock, type FeedState, type Hotspot, WINDOW_HOURS, WINDOW_MS } from './types.js';
+
+export { SourceUnavailableError };
 
 export const NOTICE =
   'A hot spot is heat seen by a satellite in Brazil. It does not confirm a fire, and one fire can show up more than once. This is not an emergency service: call 193 or 199.';
@@ -45,14 +53,6 @@ export interface FireSummary {
     by_satellite: { satellite: string; count: number }[];
   };
   meta: Meta;
-}
-
-/** There is nothing trustworthy to answer with. Never to be turned into an empty list. */
-export class SourceUnavailableError extends Error {
-  override name = 'SourceUnavailableError';
-  constructor(readonly meta: Meta) {
-    super('No recent data from INPE. This does not mean there is no fire.');
-  }
 }
 
 interface Match {
@@ -162,7 +162,10 @@ export class FireService {
   private requireData(): Meta {
     const meta = this.meta();
     if (meta.sources.every((source) => source.status === 'unavailable')) {
-      throw new SourceUnavailableError(meta);
+      throw new SourceUnavailableError(
+        'No recent data from INPE. This does not mean there is no fire.',
+        meta,
+      );
     }
     return meta;
   }
@@ -206,7 +209,7 @@ function toFire({ hotspot, km }: Match, query: FireQuery): Fire {
   return fire;
 }
 
-function feedStatus(feed: FeedState) {
+export function feedStatus(feed: FeedState) {
   return {
     last_attempt_at: feed.lastAttemptAt === null ? null : isoSeconds(feed.lastAttemptAt),
     last_success_at: feed.lastSuccessAt === null ? null : isoSeconds(feed.lastSuccessAt),

@@ -8,7 +8,14 @@ import { createApp } from '../src/http/app.js';
 import { fireList, fireSummary, status, unavailable } from '../src/http/schemas.js';
 import { BARRETOS, setup } from './helpers.js';
 
-const CONFIG: Config = { port: 0, host: '127.0.0.1', clientIpHeader: null, requestsPerMinute: 100 };
+const CONFIG: Config = {
+  port: 0,
+  host: '127.0.0.1',
+  clientIpHeader: null,
+  requestsPerMinute: 100,
+  mcpAllowedHosts: [],
+  mcpAllowedOrigins: [],
+};
 let app: INestApplication | undefined;
 
 async function start(config: Partial<Config> = {}, collected = true) {
@@ -64,7 +71,8 @@ describe('HTTP API', () => {
     unavailable.parse(response.body);
     expect(response.body).not.toHaveProperty('data');
     const health = await http.get('/v1/status').expect(200);
-    expect(health.body).toMatchObject({ meta: { sources: [{ status: 'unavailable' }] } });
+    const down = { status: 'unavailable' };
+    expect(health.body).toMatchObject({ meta: { sources: [down, down, down] } });
   });
 
   it('says at the root what there is', async () => {
@@ -72,7 +80,16 @@ describe('HTTP API', () => {
     const response = await http.get('/').expect(200);
     expect(response.body).toMatchObject({
       name: 'Vigia',
-      endpoints: ['/v1/fires', '/v1/fires/summary', '/v1/status', '/openapi.json'],
+      endpoints: [
+        '/v1/nearby',
+        '/v1/fires',
+        '/v1/fires/summary',
+        '/v1/earthquakes',
+        '/v1/warnings',
+        '/v1/status',
+        '/openapi.json',
+        '/mcp',
+      ],
       repository: 'https://github.com/apollyoncorp/vigia',
     });
   });
@@ -83,7 +100,14 @@ describe('HTTP API', () => {
     const { paths } = response.body as {
       paths: Record<string, { get: { parameters?: { name: string }[] } }>;
     };
-    expect(Object.keys(paths)).toEqual(['/v1/fires', '/v1/fires/summary', '/v1/status']);
+    expect(Object.keys(paths).sort()).toEqual([
+      '/v1/earthquakes',
+      '/v1/fires',
+      '/v1/fires/summary',
+      '/v1/nearby',
+      '/v1/status',
+      '/v1/warnings',
+    ]);
     expect(paths['/v1/fires']?.get.parameters?.map((p) => p.name)).toContain('radius_km');
   });
 

@@ -9,6 +9,8 @@ import type { Core } from '../core/index.js';
 import { CollectService } from './collect.service.js';
 import { ErrorFilter } from './error.filter.js';
 import { FiresController } from './fires.controller.js';
+import { McpController } from './mcp.controller.js';
+import { PlacesController } from './places.controller.js';
 import { StatusController } from './status.controller.js';
 import { CONFIG, CORE, OPENAPI } from './tokens.js';
 
@@ -30,7 +32,7 @@ class AppModule {
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: options.config.requestsPerMinute }]),
         ...(options.schedule ? [ScheduleModule.forRoot()] : []),
       ],
-      controllers: [FiresController, StatusController],
+      controllers: [FiresController, PlacesController, McpController, StatusController],
       providers: [
         { provide: CONFIG, useValue: options.config },
         { provide: CORE, useValue: options.core },
@@ -64,7 +66,7 @@ export async function createApp(options: AppOptions): Promise<INestApplication> 
     new DocumentBuilder()
       .setTitle('Vigia')
       .setDescription(
-        'Fire hot spots in Brazil, from INPE. Not an emergency service: call 193 or 199.',
+        'Fire hot spots (INPE), tremors (USP) and weather warnings (INMET) in Brazil. Not an emergency service: call 193 or 199.',
       )
       .setVersion(VERSION)
       .setLicense('MIT', 'https://github.com/apollyoncorp/vigia/blob/main/LICENSE')

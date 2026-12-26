@@ -71,8 +71,11 @@ export const fireSummary = z.strictObject({
 export const status = z.strictObject({
   version: z.string(),
   hotspots: count,
+  earthquakes: count.nullable(),
+  warnings: count.nullable(),
   rejected_lines: count,
-  feeds: z.strictObject({ ten_minute: feed, daily: feed }),
+  rejected_entries: z.strictObject({ usp: count, inmet: count }),
+  feeds: z.strictObject({ ten_minute: feed, daily: feed, earthquakes: feed, warnings: feed }),
   meta,
 });
 
