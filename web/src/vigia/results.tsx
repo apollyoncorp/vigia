@@ -24,7 +24,7 @@ import {
   type Selected,
   type View,
 } from "@/vigia/model"
-import type { Layers } from "@/vigia/radar-map"
+import type { Layers } from "@/vigia/map/types"
 
 function Row({
   selected,

@@ -51,7 +51,9 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
     vigia: [
       ...shared,
       "style-src 'self' 'unsafe-inline'",
-      `connect-src 'self'${api}`,
+      `connect-src 'self' https://tiles.openfreemap.org${api}`,
+      // The map draws in a worker served from here.
+      "worker-src 'self'",
     ],
     vazou: [
       ...shared,

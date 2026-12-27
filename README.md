@@ -226,4 +226,6 @@ The API is written in TypeScript with NestJS, the pages with React, Vite, Tailwi
 
 The code is [MIT](LICENSE). The data comes from INPE, the USP Seismology Center and INMET, and the boundaries from IBGE: credit them when you use it. Each answer carries the credit in `meta.sources`.
 
+The rivers, roads and streets on the map come from [OpenFreeMap](https://openfreemap.org), [© OpenMapTiles](https://openmaptiles.org), with [data from OpenStreetMap](https://www.openstreetmap.org/copyright).
+
 Made by [Apollyon](https://apollyoncorp.com).

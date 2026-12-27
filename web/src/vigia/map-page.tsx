@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { plural } from "@/lib/format"
 import { inBrazil, nearestCity, type City } from "@/lib/geo"
 import type { Feed } from "@/vigia/api"
 import { CitySearch } from "@/vigia/city-search"
@@ -19,15 +20,15 @@ import {
   notes,
   otherKinds,
   rowId,
-  seen,
   title,
   view,
   type Place,
   type Selected,
 } from "@/vigia/model"
-import RadarMap, { type Layers } from "@/vigia/radar-map"
+import { MapView } from "@/vigia/map/map-view"
+import type { Layers } from "@/vigia/map/types"
 import { Detail, Notice, ResultList } from "@/vigia/results"
-import { useBrazil, useNearby } from "@/vigia/use-data"
+import { useCountry, useNearby } from "@/vigia/use-data"
 
 export interface Search {
   place: Place
@@ -81,16 +82,19 @@ export function MapPage({
   const [more, setMore] = useState(12)
   const opened = useRef("")
   const [brazil, setBrazil] = useState(false)
-  const country = useBrazil(brazil)
+  const country = useCountry()
   const [selected, setSelected] = useState<Selected>()
   const [location, setLocation] = useState<"asking" | string>()
 
   // Back from the detail, the focus returns to the row it came from.
   useEffect(() => {
     if (selected || !opened.current) return
-    document
-      .querySelector<HTMLElement>(`[data-row="${CSS.escape(opened.current)}"]`)
-      ?.focus()
+    // A mark picked on the map may have no row: the map takes the focus then.
+    const row =
+      document.querySelector<HTMLElement>(
+        `[data-row="${CSS.escape(opened.current)}"]`
+      ) ?? document.querySelector<HTMLElement>("canvas.maplibregl-canvas")
+    row?.focus()
     opened.current = ""
   }, [selected])
 
@@ -100,7 +104,6 @@ export function MapPage({
   }
 
   const shown = data && view(data, place, radius)
-  const around = brazil ? country : data
 
   function search(next: Partial<Search>) {
     setSelected(undefined)
@@ -156,15 +159,44 @@ export function MapPage({
         [layers.quake, data.quakes],
       ] as const
     ).every(([on, feed]) => !on || !incomplete(feed))
-  const countryNotes = country
-    ? [
-        ...notes(country.fires)
+  // Until the whole country arrives, or if it fails, the map has what the
+  // search brought, and says so: an empty area must not read as no fire.
+  const allFires = country.fires?.kind === "data"
+  const mapFires = useMemo(
+    () => items(allFires ? country.fires : answer?.fires),
+    [allFires, country.fires, answer?.fires]
+  )
+  const mapQuakes = useMemo(() => items(country.quakes), [country.quakes])
+  const mapWarnings = useMemo(() => items(country.warnings), [country.warnings])
+  const near = place.free ? "do seu ponto" : `de ${place.city.name}`
+  const fireNote = !country.fires
+    ? "Carregando os focos do Brasil"
+    : !allFires
+      ? answer?.fires.kind === "data"
+        ? `Não deu para carregar os focos do Brasil. O mapa mostra só os de perto ${near}.`
+        : "Não deu para carregar os focos no mapa. Isso não quer dizer que não há fogo."
+      : brazil && mapFires.length
+        ? `${plural(mapFires.length, "foco de calor", "focos de calor")} no Brasil nas últimas 48 horas.`
+        : undefined
+  // A layer that failed is named, or an empty map would read as calm.
+  const layerNote = (
+    feed: Feed<unknown> | undefined,
+    kind: "quake" | "warning"
+  ) =>
+    feed && (brazil || feed.kind !== "data") ? feedNote(feed, kind) : undefined
+  const mapNotes = [
+    fireNote,
+    country.fires && (!country.quakes || !country.warnings)
+      ? "Carregando tremores e avisos"
+      : undefined,
+    ...(brazil
+      ? notes(country.fires)
           .filter((n) => n.warning)
-          .map((n) => n.text),
-        feedNote(country.quakes, "quake"),
-        feedNote(country.warnings, "warning"),
-      ].filter((n) => n !== undefined)
-    : []
+          .map((n) => n.text)
+      : []),
+    layerNote(country.quakes, "quake"),
+    layerNote(country.warnings, "warning"),
+  ].filter((n) => n !== undefined)
   const counts: Record<keyof Layers, [Feed<unknown> | undefined, number]> = {
     fire: [data?.fires, shown?.fires.length ?? 0],
     weather: [data?.warnings, shown?.warnings.length ?? 0],
@@ -275,54 +307,29 @@ export function MapPage({
       </div>
 
       <div className="area-map relative overflow-hidden border-y wide:border-y-0">
-        <RadarMap
+        <MapView
           brazil={brazil}
           place={place}
           radius={radius}
           cities={cities}
           states={states}
-          fires={
-            brazil
-              ? items(around?.fires).map((f) => seen(f, place))
-              : items(data?.fires).map((f) => seen(f, place))
-          }
-          quakes={
-            brazil
-              ? items(around?.quakes).map((q) => seen(q, place))
-              : (shown?.quakes ?? [])
-          }
-          warnings={brazil ? items(around?.warnings) : (shown?.warnings ?? [])}
+          fires={mapFires}
+          quakes={mapQuakes}
+          warnings={mapWarnings}
           layers={layers}
           selected={selected}
+          notes={mapNotes}
           onSelect={select}
           onPoint={point}
-        />
-        <Button
-          variant="outline"
-          className="absolute top-3 left-3 h-9 bg-background px-3 dark:bg-background"
-          onClick={() => {
+          onBrazil={() => {
             setSelected(undefined)
-            setBrazil(!brazil)
+            setBrazil(true)
           }}
-        >
-          {brazil ? `Voltar para ${place.city.name}` : "Ver o Brasil"}
-        </Button>
-        {brazil && (
-          <div
-            role="status"
-            className="absolute right-3 bottom-7 left-3 grid max-w-80 gap-1 bg-background px-1.5 py-1 text-xs"
-          >
-            <p>{countryNote(country?.fires)}</p>
-            {countryNotes.map((note) => (
-              <p key={note} className="font-semibold">
-                {note}
-              </p>
-            ))}
-          </div>
-        )}
-        <span className="absolute right-2 bottom-1.5 bg-background px-1.5 py-0.5 text-xs text-muted-foreground">
-          Mapa: IBGE
-        </span>
+          onHome={() => {
+            setSelected(undefined)
+            setBrazil(false)
+          }}
+        />
       </div>
 
       <div className="content-start px-5 pt-1 pb-5 area-results wide:border-r wide:px-6 wide:pt-0">
@@ -353,14 +360,4 @@ export function MapPage({
       </div>
     </main>
   )
-}
-
-/** The country view says what is on it, and never passes a failure for calm. */
-function countryNote(fires: Feed<{ detected_at: string }> | undefined) {
-  if (!fires) return "Carregando os focos do Brasil"
-  if (fires.kind !== "data") return "Sem dado de fogo agora"
-  const total = fires.total.toLocaleString("pt-BR")
-  return fires.items.length < fires.total
-    ? `Mostrando os ${fires.items.length.toLocaleString("pt-BR")} focos mais recentes de ${total}.`
-    : `${total} focos nas últimas 48 horas.`
 }

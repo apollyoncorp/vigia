@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import {
   endpoints,
   fetchFeed,
+  fetchFireMap,
   fetchListed,
   type Feed,
   type Fire,
@@ -20,12 +21,9 @@ export interface Nearby {
 const MAX_PAGES = 10
 const REFRESH_MS = 5 * 60_000
 
-export function useNearby(lat: number, lon: number, radius: number) {
-  const key = `${lat},${lon},${radius}`
-  const [state, setState] = useState<{ key: string; data: Nearby }>()
+/** Counts up so that a page left open, or returned to, asks again. */
+function useRefresh() {
   const [turn, setTurn] = useState(0)
-
-  // A page left open asks again, and so does coming back to the tab.
   useEffect(() => {
     const again = () => {
       if (!document.hidden) setTurn((t) => t + 1)
@@ -37,6 +35,13 @@ export function useNearby(lat: number, lon: number, radius: number) {
       document.removeEventListener("visibilitychange", again)
     }
   }, [])
+  return turn
+}
+
+export function useNearby(lat: number, lon: number, radius: number) {
+  const key = `${lat},${lon},${radius}`
+  const [state, setState] = useState<{ key: string; data: Nearby }>()
+  const turn = useRefresh()
 
   useEffect(() => {
     const abort = new AbortController()
@@ -74,32 +79,34 @@ export function useNearby(lat: number, lon: number, radius: number) {
   return state?.key === key ? state.data : undefined
 }
 
-/** The whole country, asked only when the person opens that view. */
-export function useBrazil(enabled: boolean) {
-  const [data, setData] = useState<Nearby>()
+/** The whole country, for the map: it can be dragged anywhere. */
+export function useCountry() {
+  const [data, setData] = useState<Partial<Nearby>>({})
+  const turn = useRefresh()
 
   useEffect(() => {
-    if (!enabled) return
     const abort = new AbortController()
     const { signal } = abort
-    Promise.all([
-      fetchFeed<Fire>(
-        "/v1/fires",
-        {},
-        { signal, more: (items) => items.length < 20_000 }
-      ),
-      fetchListed<Quake>(
-        "/v1/earthquakes",
-        {},
-        { signal, more: (items) => items.length < MAX_PAGES * 1000 }
-      ),
-      fetchListed<Warning>("/v1/warnings", {}, { signal }),
-    ]).then(
-      ([fires, quakes, warnings]) => setData({ fires, quakes, warnings }),
+    const keep = (part: Partial<Nearby>) =>
+      setData((before) => ({ ...before, ...part }))
+    void fetchFireMap({ signal }).then(
+      (fires) => keep({ fires }),
+      () => {}
+    )
+    void fetchListed<Quake>(
+      "/v1/earthquakes",
+      {},
+      { signal, more: (items) => items.length < MAX_PAGES * 1000 }
+    ).then(
+      (quakes) => keep({ quakes }),
+      () => {}
+    )
+    void fetchListed<Warning>("/v1/warnings", {}, { signal }).then(
+      (warnings) => keep({ warnings }),
       () => {}
     )
     return () => abort.abort()
-  }, [enabled])
+  }, [turn])
 
   return data
 }

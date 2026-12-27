@@ -27,3 +27,9 @@ Before committing: `npm run format:check && npm run lint && npm run typecheck &&
 - City coordinates (`data/seats.json`): IBGE localities of 2010 and 2022, with
   the exceptions listed in `scripts/extract-seats.mjs` taken from Wikidata
   (CC0).
+- Rivers, roads and streets: OpenFreeMap vector tiles, asked by the browser only
+  when the person gets close. Without them the map keeps borders, hot spots and
+  the ring. Credit, shown on the map:
+  [OpenFreeMap](https://openfreemap.org),
+  [© OpenMapTiles](https://openmaptiles.org) and
+  [data from OpenStreetMap](https://www.openstreetmap.org/copyright).
