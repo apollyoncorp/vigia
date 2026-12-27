@@ -8,7 +8,30 @@ An open API, an MCP server and a map that answer one question about Brazil: **is
 
 ## Run it
 
-With Node 24 or newer:
+With Docker, the whole project (pages, API and MCP) on one address:
+
+```sh
+docker compose up -d
+```
+
+Open `http://localhost:8080`. `compose.yaml` publishes no port, so a platform can route to `web:8080`; `compose.override.yaml`, read by the command above, publishes it on `127.0.0.1`. The `web` container passes `/v1`, `/mcp` and `/openapi.json` to the API. It speaks HTTP: put HTTPS in front of it before opening it to others, since browsers only offer the location button and Vazou on HTTPS or `localhost`.
+
+Set these in the environment or in a `.env` file next to `compose.yaml`:
+
+| Variable | Default | |
+|---|---|---|
+| `WEB_BIND`, `WEB_PORT` | `127.0.0.1`, `8080` | Where the override publishes the site |
+| `RATE_LIMIT_PER_MINUTE` | `120` | Requests per client |
+| `CLIENT_IP_HEADER` | `x-real-ip` | Written by `web` with the address it sees. Behind another proxy, name the header that proxy overwrites, such as `cf-connecting-ip`, and let nothing else reach `web`: otherwise everyone shares one limit, or a client can forge it |
+| `MCP_ALLOWED_HOSTS` | none | Public name under which `/mcp` is served. Required behind a public address |
+| `MCP_ALLOWED_ORIGINS` | none | Other web pages that may call `/mcp` |
+| `PUBLIC_MCP_URL` | none | Address the API page shows for MCP, such as `https://example.org/mcp`. Built into the pages: run `docker compose build` after changing it |
+| `PUBLIC_API_URL` | none | Address the API page shows. Empty is the address of the page. Also built in |
+| `LEAK_SEARCH` | `off` | `on` lets Vazou ask LeakCheck too. Read [Searching leaks by e-mail](#searching-leaks-by-e-mail) first. While it is off, Vazou says that search was incomplete |
+| `LEAK_ALLOWED_ORIGINS` | none | Required with the search on, such as `https://example.org` |
+| `LEAK_LIMIT_PER_MINUTE` | `5` | Searches per client |
+
+With Node 24 or newer, the API alone:
 
 ```sh
 cd api
@@ -17,7 +40,7 @@ npm run build
 npm start
 ```
 
-Or with Docker:
+Or its image alone:
 
 ```sh
 docker build -t vigia-api api
