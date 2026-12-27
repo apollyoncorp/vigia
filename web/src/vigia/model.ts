@@ -5,7 +5,6 @@ import {
   sideName,
   type City,
   type Point,
-  type Ring,
 } from "@/lib/geo"
 import { clock, date, dayLabel, duration, plural } from "@/lib/format"
 import type { Feed, Fire, Located, Quake, Source, Warning } from "@/vigia/api"
@@ -234,14 +233,6 @@ export function warningTime(warning: Warning): string {
   return warning.in_force
     ? `Agora, até ${end}`
     : `De ${date(warning.starts_at)}, ${clock(warning.starts_at)} até ${end}`
-}
-
-/** Outer rings of the warning area. */
-export function warningRings(warning: Warning): Ring[] {
-  const { area } = warning
-  const polygons =
-    area.type === "Polygon" ? [area.coordinates] : area.coordinates
-  return polygons.map((p) => p[0] as Ring)
 }
 
 export type Selected =

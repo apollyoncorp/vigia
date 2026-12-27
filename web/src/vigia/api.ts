@@ -154,3 +154,69 @@ export async function fetchFeed<T>(
     return { kind: "offline" }
   }
 }
+
+/** Every hot spot of Brazil in columns, one answer for the whole map. */
+interface FireMap {
+  data: {
+    base_time: string
+    municipalities: [ibgeCode: number, name: string, state: string][]
+    satellites: string[]
+    biomes: string[]
+    columns: {
+      lat: number[]
+      lon: number[]
+      seconds: number[]
+      satellite: number[]
+      municipality: number[]
+      biome: (number | null)[]
+      frp: (number | null)[]
+    }
+  }
+  meta: { sources: Source[] }
+}
+
+export function decodeFires({ data }: Pick<FireMap, "data">): Fire[] {
+  const { columns: c, municipalities, satellites, biomes } = data
+  const base = Date.parse(data.base_time)
+  return c.lat.map((latitude, i) => {
+    const [ibge_code, name, state] = municipalities[c.municipality[i]]
+    const biome = c.biome[i]
+    return {
+      latitude,
+      longitude: c.lon[i],
+      detected_at: new Date(base + c.seconds[i] * 1000).toISOString(),
+      satellite: satellites[c.satellite[i]],
+      state,
+      municipality: { ibge_code, name },
+      biome: biome === null ? null : biomes[biome],
+      frp: c.frp[i],
+    }
+  })
+}
+
+export async function fetchFireMap(
+  options: { signal?: AbortSignal; fetcher?: typeof fetch } = {}
+): Promise<Feed<Fire>> {
+  const { signal, fetcher = fetch } = options
+  try {
+    const response = await fetcher(`${API_URL}/v1/fires/map`, { signal })
+    if (response.status === 404) return { kind: "missing" }
+    if (response.status === 429) return { kind: "limited" }
+    if (response.status === 503) {
+      const body = (await response.json().catch(() => null)) as {
+        meta?: { sources?: Source[] }
+      } | null
+      if (!body?.meta?.sources) return { kind: "offline" }
+      return { kind: "unavailable", source: body.meta.sources[0] }
+    }
+    if (!response.ok) return { kind: "offline" }
+    const body = (await response.json()) as FireMap
+    const source = body.meta.sources[0]
+    if (source.status === "unavailable") return { kind: "unavailable", source }
+    const items = decodeFires(body)
+    return { kind: "data", items, total: items.length, source }
+  } catch (error) {
+    if (signal?.aborted) throw error
+    return { kind: "offline" }
+  }
+}

@@ -32,11 +32,20 @@ Text keeps a contrast of at least 4.5:1 in both themes.
 |---|---|
 | Fire | 7 px square, one per satellite detection |
 | Earthquake | Circle that grows with the magnitude, dot in the middle |
-| Weather warning | Hatched area inside the limits of the warning |
+| Weather warning | Outline along the limits of the warning, over a very faint tone |
 | Search radius | Ring with a tick every 5 degrees, dotted ring at half the radius |
 | Selected item | Line from the center to the ring, through the item, with distance and side |
 
 What falls outside the ring is dimmed.
+
+The tone of a warning is one flat color, so warnings that cover the same place never add up. It fades into the land on the way in and is gone at street level. The warning picked on the list is a little stronger and has a thicker outline.
+
+## Map base
+
+- Brazil, the states and the municipalities are the IBGE boundaries, in the land color.
+- Rivers, roads, streets and their names come from OpenStreetMap, and appear only when the person gets close.
+- Water is neutral, never blue, and darker than the land in both themes. Blue is the color of earthquakes.
+- The credit to OpenFreeMap, OpenMapTiles and OpenStreetMap stays visible on the map.
 
 ## Type, space and controls
 

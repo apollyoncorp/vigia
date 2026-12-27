@@ -122,3 +122,16 @@
     transition: none !important;
   }
 }
+
+/* The distance scale of the map, as quiet as the attribution. Outside the
+   layers, so it wins over the stylesheet of MapLibre. */
+.maplibregl-ctrl.maplibregl-ctrl-scale {
+  border-color: var(--line-strong);
+  background: var(--background);
+  color: var(--soft);
+  font-size: 0.75rem;
+  padding-inline: 6px;
+}
+.maplibregl-map.maplibregl-map {
+  font-family: var(--font-sans);
+}

@@ -199,4 +199,6 @@ A API é escrita em TypeScript com NestJS, as telas com React, Vite, Tailwind e 
 
 O código é [MIT](LICENSE). Os dados são do INPE, do Centro de Sismologia da USP e do INMET, e os limites são do IBGE: dê o crédito a eles quando usar. Cada resposta traz o crédito em `meta.sources`.
 
+Os rios, as estradas e as ruas do mapa vêm do [OpenFreeMap](https://openfreemap.org), [© OpenMapTiles](https://openmaptiles.org), com [dados do OpenStreetMap](https://www.openstreetmap.org/copyright).
+
 Feito pela [Apollyon](https://apollyoncorp.com).

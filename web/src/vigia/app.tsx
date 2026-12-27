@@ -7,7 +7,7 @@ import { ApiPage } from "@/vigia/api-page"
 import { useMapBase } from "@/vigia/map-data"
 import { MapPage, type Search } from "@/vigia/map-page"
 import { fromCity } from "@/vigia/model"
-import type { Layers } from "@/vigia/radar-map"
+import type { Layers } from "@/vigia/map/types"
 import { SourcesPage } from "@/vigia/sources-page"
 
 const PAGES = [
