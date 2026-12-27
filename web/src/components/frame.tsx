@@ -46,11 +46,12 @@ export function NavButton(props: React.ComponentProps<typeof Button>) {
   )
 }
 
-export function Footer({ lines }: { lines: string[] }) {
+export function Footer({ lines }: { lines: ReactNode[] }) {
   return (
     <footer className="flex flex-wrap gap-x-7 gap-y-2 border-t p-5 text-sm text-muted-foreground">
-      {lines.map((line) => (
-        <span key={line}>{line}</span>
+      {lines.map((line, index) => (
+        // A fixed list: the position is its identity.
+        <span key={index}>{line}</span>
       ))}
     </footer>
   )

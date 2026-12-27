@@ -56,7 +56,8 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
     vazou: [
       ...shared,
       "style-src 'self'",
-      "connect-src https://api.xposedornot.com https://api.pwnedpasswords.com",
+      // Our API only ever gets a code of the e-mail, never the address.
+      `connect-src 'self'${api} https://api.xposedornot.com https://api.pwnedpasswords.com`,
     ],
   }
   return {

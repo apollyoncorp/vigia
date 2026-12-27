@@ -1,4 +1,5 @@
 import type { PasswordRisk } from "@/vazou/breaches"
+import type { Failure } from "@/vazou/search"
 
 export const PASSWORD_TEXT: Record<PasswordRisk, string> = {
   plaintext: "A senha saiu como texto puro, dá para ler direto. Troque agora.",
@@ -7,6 +8,40 @@ export const PASSWORD_TEXT: Record<PasswordRisk, string> = {
   hardtocrack:
     "A senha saiu embaralhada e é difícil de quebrar. Troque por precaução.",
   unknown: "A senha saiu. Não se sabe como estava guardada. Troque agora.",
+}
+
+export const ELSEWHERE = [
+  ["https://haveibeenpwned.com/", "Abrir o Have I Been Pwned"],
+  [
+    "https://passwords.google.com/checkup/start",
+    "Abrir a verificação de senhas do Google",
+  ],
+] as const
+
+export const unnamedText = (count: number) =>
+  count === 1
+    ? "O LeakCheck achou o seu e-mail nele, mas não conseguimos confirmar o nome numa lista pública. Por isso não mostramos qual é."
+    : "O LeakCheck achou o seu e-mail neles, mas não conseguimos confirmar os nomes numa lista pública. Por isso não mostramos quais são."
+
+/** Why one source is missing from the answer. */
+function cause({ source, reason }: Failure): string {
+  if (reason === "error") return `Não deu para consultar o ${source}.`
+  return source === "XposedOrNot"
+    ? "A sua conexão chegou ao limite do XposedOrNot: 25 consultas por hora e 100 por dia."
+    : "Muitas consultas seguidas deixaram o LeakCheck de fora."
+}
+
+const WAIT = {
+  XposedOrNot: "Tente de novo mais tarde.",
+  LeakCheck: "Espere um minuto.",
+}
+
+/** What happened, what follows from it and, after a limit, when to come back. */
+export function failureNote(failed: Failure[], after: string): string {
+  const wait = failed.find((f) => f.reason === "limited")
+  return [...failed.map(cause), after, wait && WAIT[wait.source]]
+    .filter(Boolean)
+    .join(" ")
 }
 
 export const WHERE_SAVED: {
@@ -39,14 +74,27 @@ export const TEXT = {
   emailCleanTitle: "Nenhum vazamento para mostrar",
   emailClean:
     "Não achamos este e-mail nos vazamentos que esta página pode mostrar. Sites sensíveis ficam de fora, e vazamento novo pode levar meses para aparecer.",
+  privacy:
+    "O e-mail vai do seu navegador direto ao XposedOrNot. O nosso servidor recebe só um código feito a partir dele, repassa ao LeakCheck e não guarda.",
+  incompleteTitle: "A busca ficou incompleta",
+  incompleteMore: "Pode haver vazamentos que não aparecem aqui.",
+  incompleteEmpty:
+    "A fonte que respondeu não achou nada para mostrar. O e-mail ainda pode ter vazado.",
+  failedTitle: "Não deu para consultar agora",
+  failed:
+    "A consulta falhou nas duas fontes, então não sabemos se o e-mail vazou.",
+  retry: "Tentar de novo",
+  elsewhereTitle: "Recebeu um aviso de outro lugar?",
+  elsewhere:
+    "O Have I Been Pwned procura e-mails numa base própria. O Google confere se as senhas salvas na sua conta vazaram. Os links não levam o seu e-mail.",
+  categories: "Dados que o LeakCheck informa, sem separar por site:",
+  noPassword: "A senha não saiu. Atenção a golpe por e-mail.",
+  maybePassword:
+    "Não se sabe se a senha saiu. Por garantia, troque a senha deste site.",
+  noDetail: "A fonte não diz o que mais saiu deste site.",
+  noDate: "Data não informada",
   sensitive:
     "Vazamentos de sites sensíveis não aparecem aqui, mesmo que o seu e-mail esteja neles.",
-  emailLimitedTitle: "Limite de consultas atingido",
-  emailLimited:
-    "O XposedOrNot limita as consultas por conexão: 25 por hora e 100 por dia. Tente de novo mais tarde.",
-  emailErrorTitle: "Não deu para consultar agora",
-  emailError:
-    "O XposedOrNot não respondeu. O e-mail não foi consultado. Tente de novo.",
   passwordFound:
     "Esta senha apareceu em vazamentos. Não use mais e troque onde ela ainda estiver.",
   passwordCleanTitle: "Não encontrada nos vazamentos conhecidos",
@@ -61,7 +109,23 @@ export const TEXT = {
 
 export const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value)
 
-export function passwordSummary(leaked: number, total: number): string {
+export function passwordSummary(
+  leaked: number,
+  unknown: number,
+  total: number,
+  /** A password may have leaked outside the sites listed here. */
+  elsewhere = false
+): string {
+  if (!leaked && unknown) {
+    if (total === 1) return "Não se sabe se a senha saiu nele."
+    return unknown === 1
+      ? "Não se sabe se a senha saiu em um deles. Veja abaixo qual."
+      : `Não se sabe se a senha saiu em ${unknown} deles. Veja abaixo quais.`
+  }
+  if (!leaked && elsewhere)
+    return total === 1
+      ? "No site listado abaixo a senha não aparece entre os dados, mas ela pode ter saído em outro lugar."
+      : "Nos sites listados abaixo a senha não aparece entre os dados, mas ela pode ter saído em outro lugar."
   if (!leaked)
     return total === 1
       ? "A lista deste vazamento não inclui senha. Veja abaixo o que vazou."

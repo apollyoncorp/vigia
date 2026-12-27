@@ -28,12 +28,42 @@ interface Detail {
   xposed_date: string
   password_risk: string
   searchable: string
+  domain?: string
 }
 
 export interface ListedBreach {
   breachID: string
   breachedDate: string
   sensitive: boolean
+}
+
+/**
+ * Kept out although XposedOrNot does not mark them: two adult and dating sites,
+ * and the ones Have I Been Pwned marks as sensitive. Compared on 2026-12-26.
+ */
+const ALSO_SENSITIVE = [
+  "myvidster.com",
+  "knuddels.de",
+  "exactsciences.com",
+  "inflatevids.xyz",
+  "mckesson.com",
+  "nius.de",
+  "pctattletale.com",
+]
+
+const letters = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "")
+
+/** By the address of the site, or by its name with or without the ending. */
+export function alsoSensitive(name: string, domain = ""): boolean {
+  const written = letters(name)
+  const host = domain.toLowerCase()
+  return ALSO_SENSITIVE.some(
+    (site) =>
+      host === site ||
+      host.endsWith(`.${site}`) ||
+      written === letters(site) ||
+      written === letters(site.split(".")[0])
+  )
 }
 
 const RISKS: PasswordRisk[] = ["plaintext", "easytocrack", "hardtocrack"]
@@ -50,7 +80,9 @@ export function readBreaches(
       // Unknown to the list means unknown if sensitive: not shown either.
       .filter(
         (d) =>
-          d.searchable === "Yes" && known.get(d.breach)?.sensitive === false
+          d.searchable === "Yes" &&
+          known.get(d.breach)?.sensitive === false &&
+          !alsoSensitive(d.breach, d.domain)
       )
       .map((d) => {
         const data = d.xposed_data.split(";").filter(Boolean)
