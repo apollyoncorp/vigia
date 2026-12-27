@@ -55,6 +55,31 @@ export interface FireSummary {
   meta: Meta;
 }
 
+/**
+ * Every hot spot of the window in columns, for drawing a map. The nth value of each column is the
+ * same hot spot, and `municipality`, `satellite` and `biome` point into the three dictionaries.
+ */
+export interface FireMap {
+  data: {
+    count: number;
+    /** What `seconds` counts from. */
+    base_time: string;
+    municipalities: [ibgeCode: number, name: string, state: string][];
+    satellites: string[];
+    biomes: string[];
+    columns: {
+      lat: number[];
+      lon: number[];
+      seconds: number[];
+      satellite: number[];
+      municipality: number[];
+      biome: (number | null)[];
+      frp: (number | null)[];
+    };
+  };
+  meta: Meta;
+}
+
 interface Match {
   hotspot: Hotspot;
   km?: number;
@@ -115,6 +140,26 @@ export class FireService {
       },
       meta,
     };
+  }
+
+  /**
+   * What `map()` would answer now, as JSON text in pieces (a `FireMap`). `key` changes when the
+   * answer does, save for the clock readings in `meta`, and `build` is only worth calling then.
+   *
+   * @throws SourceUnavailableError
+   */
+  map(): { key: string; build: () => Iterable<string> } {
+    const meta = this.requireData();
+    const source = meta.sources[0] as SourceMeta;
+    const key = [this.store.revision, source.status, source.fetched_at, source.data_as_of].join();
+    return { key, build: () => mapJson(this.window(), this.now(), meta) };
+  }
+
+  private window(): Hotspot[] {
+    const oldest = this.now() - WINDOW_MS;
+    const spots: Hotspot[] = [];
+    for (const spot of this.store.values()) if (spot.detectedAt >= oldest) spots.push(spot);
+    return spots;
   }
 
   status(): {
@@ -187,6 +232,63 @@ export class FireService {
     }
     return matches;
   }
+}
+
+/** Values of a column written at a time, so that no large string or array is ever built. */
+const BLOCK = 4096;
+
+/**
+ * Must be read through in one go: the store can change between two turns of the event loop.
+ */
+function* mapJson(spots: Hotspot[], now: number, meta: Meta): Iterable<string> {
+  // By municipality, then time: neighbours in the columns are alike, which compresses well.
+  spots.sort((a, b) => a.municipality.code - b.municipality.code || a.detectedAt - b.detectedAt);
+  let base = now;
+  const municipalities = new Map<number, number>();
+  const satellites = new Map<string, number>();
+  const biomes = new Map<string, number>();
+  const names: FireMap['data']['municipalities'] = [];
+  const add = <K>(map: Map<K, number>, key: K) => {
+    if (!map.has(key)) map.set(key, map.size);
+  };
+  for (const spot of spots) {
+    base = Math.min(base, spot.detectedAt);
+    const { code, name, state } = spot.municipality;
+    if (!municipalities.has(code)) names.push([code, name, state]);
+    add(municipalities, code);
+    add(satellites, spot.satellite);
+    if (spot.biome !== null) add(biomes, spot.biome);
+  }
+  const head = JSON.stringify({
+    count: spots.length,
+    base_time: isoSeconds(base),
+    municipalities: names,
+    satellites: [...satellites.keys()],
+    biomes: [...biomes.keys()],
+  });
+  yield `{"data":${head.slice(0, -1)},"columns":{`;
+
+  const columns: [keyof FireMap['data']['columns'], (spot: Hotspot) => number | string][] = [
+    ['lat', (spot) => spot.lat],
+    ['lon', (spot) => spot.lon],
+    ['seconds', (spot) => Math.round((spot.detectedAt - base) / 1000)],
+    ['satellite', (spot) => satellites.get(spot.satellite) as number],
+    ['municipality', (spot) => municipalities.get(spot.municipality.code) as number],
+    ['biome', (spot) => (spot.biome === null ? 'null' : (biomes.get(spot.biome) as number))],
+    ['frp', (spot) => spot.frp ?? 'null'],
+  ];
+  for (const [at, [column, value]] of columns.entries()) {
+    yield `${at === 0 ? '' : ','}"${column}":[`;
+    for (let i = 0; i < spots.length; i += BLOCK) {
+      const block = spots
+        .slice(i, i + BLOCK)
+        .map(value)
+        .join(',');
+      yield i === 0 ? block : `,${block}`;
+    }
+    yield ']';
+  }
+  yield `}},"meta":${JSON.stringify(meta)}}`;
 }
 
 function toFire({ hotspot, km }: Match, query: FireQuery): Fire {

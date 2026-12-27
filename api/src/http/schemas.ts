@@ -68,6 +68,33 @@ export const fireSummary = z.strictObject({
   meta,
 });
 
+const column = z.array(z.number());
+const indexColumn = z.array(z.number().int());
+
+export const fireMap = z.strictObject({
+  data: z.strictObject({
+    count,
+    base_time: z.string().describe('What seconds counts from'),
+    municipalities: z
+      .array(z.array(z.union([z.number().int(), z.string()])))
+      .describe('[IBGE code, name, state] of each'),
+    satellites: z.array(z.string()),
+    biomes: z.array(z.string()),
+    columns: z
+      .strictObject({
+        lat: column,
+        lon: column,
+        seconds: indexColumn.describe('Time of detection, in seconds after base_time'),
+        satellite: indexColumn.describe('Index in satellites'),
+        municipality: indexColumn.describe('Index in municipalities'),
+        biome: z.array(z.number().int().nullable()).describe('Index in biomes'),
+        frp: z.array(z.number().nullable()).describe('Fire radiative power in MW'),
+      })
+      .describe('Parallel lists of count values: position n of each is the same hot spot'),
+  }),
+  meta,
+});
+
 export const status = z.strictObject({
   version: z.string(),
   hotspots: count,
