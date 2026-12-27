@@ -11,8 +11,11 @@ const DAILY_MAX_BYTES = 64 * 1024 * 1024;
 /** Observed: a file stamped 19:50 holds the detections of 19:30. */
 export const PUBLISH_LAG_MS = 20 * 60_000;
 const GIVE_UP_AFTER = 5;
-/** Just after midnight UTC the file of the new day may not be there yet. */
-const NEW_DAY_GRACE_MS = 3 * HOUR_MS;
+/**
+ * INPE creates the file of the new day a few minutes after midnight UTC: between 00:05 and 00:10
+ * on 2026-12-27, measured. Until this long into the day, its absence is not a failure.
+ */
+const NEW_DAY_GRACE_MS = HOUR_MS;
 
 const FILE_NAME = /focos_10min_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})\.csv/g;
 
