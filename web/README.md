@@ -14,8 +14,10 @@ npm test
 - `/`: Vigia, the map of fire, tremors and weather warnings.
 - `/api` and `/fontes`: how to call the API, and where the data comes from.
 - `/vazou`: Vazou, which tells whether an e-mail or a password showed up in a
-  data breach. It asks XposedOrNot and Have I Been Pwned straight from the
-  browser.
+  data breach. The browser asks XposedOrNot (e-mail) and Have I Been Pwned
+  (password) directly. It also asks this project's API about LeakCheck, sending
+  only a truncated hash of the e-mail (`POST /v1/leaks/email`). The API must
+  have that search enabled and allow the page's origin.
 
 Before committing: `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build`.
 

@@ -75,3 +75,22 @@ const NAMES: Record<string, string> = {
 
 /** A kind the source adds later shows as the source writes it. */
 export const dataName = (type: string) => NAMES[type] ?? type
+
+/** The second source names kinds of data, never which site had which. */
+const CATEGORIES: Record<string, string> = {
+  password: "Senha",
+  username: "Nome de usuário",
+  email: "E-mail",
+  name: "Nome",
+  phone: "Telefone",
+  address: "Endereço",
+  location: "Localização",
+  postal_code: "CEP",
+  birth_date: "Data de nascimento",
+  gender: "Gênero",
+  ip_address: "IP",
+  employer: "Empregador",
+  national_id: "Documento de identidade",
+}
+
+export const categoryName = (key: string) => CATEGORIES[key] ?? key

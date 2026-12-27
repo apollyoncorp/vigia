@@ -1,9 +1,9 @@
 import { useRef, useState } from "react"
 
 import { Footer, Header, NavButton } from "@/components/frame"
-import { lookUpEmail } from "@/vazou/breaches"
 import { EmailPage, type EmailState } from "@/vazou/email-page"
 import { PasswordPage } from "@/vazou/password-page"
+import { search as lookUp } from "@/vazou/search"
 
 const TABS = [
   ["email", "E-mail"],
@@ -25,10 +25,11 @@ export function App() {
     window.scrollTo(0, 0)
   }
 
-  async function search(email: string) {
+  async function search(email: string, retry = false) {
+    const previous = retry ? state.result?.asked : undefined
     const id = ++request.current
     setState((s) => ({ ...s, loading: true, result: undefined }))
-    const result = await lookUpEmail(email)
+    const result = await lookUp(email, fetch, previous)
     // The field changed meanwhile: this answer is about another address.
     if (id === request.current)
       setState((s) => ({ ...s, loading: false, result }))
@@ -64,11 +65,38 @@ export function App() {
       </main>
       <Footer
         lines={[
-          "E-mails: XposedOrNot",
-          "Senhas: Have I Been Pwned",
+          <>
+            E-mails:{" "}
+            <Credit href="https://xposedornot.com/">XposedOrNot</Credit>
+          </>,
+          <Credit href="https://leakcheck.io/">Powered by LeakCheck</Credit>,
+          <>
+            Senhas e lista de vazamentos:{" "}
+            <Credit href="https://haveibeenpwned.com/">
+              Have I Been Pwned
+            </Credit>{" "}
+            (
+            <Credit href="https://creativecommons.org/licenses/by/4.0/">
+              CC BY 4.0
+            </Credit>
+            )
+          </>,
           "Ferramenta aberta da Apollyon",
         ]}
       />
     </>
+  )
+}
+
+function Credit({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline underline-offset-4"
+    >
+      {children}
+    </a>
   )
 }
