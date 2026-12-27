@@ -271,6 +271,16 @@ describe('incomplete data', () => {
     expect(source(core).status).toBe('ok');
   });
 
+  it('counts it as missing one hour into the day', async () => {
+    const { core, inpe, clock, collect } = setup();
+    clock.now = Date.parse('2026-09-21T01:10:00Z');
+    inpe.files.set('10min/', listing('20260920_1200', '20260921_0020'));
+    inpe.files.set('10min/focos_10min_20260921_0020.csv', 'lat,lon,satelite,data\n');
+    await collect();
+    expect(core.fires.status().feeds.daily.files_missing).toBe(1);
+    expect(source(core).status).toBe('partial');
+  });
+
   it('counts it as missing later in the day', async () => {
     const { core, inpe, collect } = setup();
     inpe.files.delete('diario/Brasil/focos_diario_br_20260920.csv');
