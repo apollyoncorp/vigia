@@ -6,6 +6,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import helmet from 'helmet';
 import { type Config, VERSION } from '../config.js';
 import type { Core } from '../core/index.js';
+import { ClientCounter } from './client-counter.js';
 import { CollectService } from './collect.service.js';
 import { ErrorFilter } from './error.filter.js';
 import { FireMapService } from './fire-map.service.js';
@@ -32,7 +33,10 @@ class AppModule {
     return {
       module: AppModule,
       imports: [
-        ThrottlerModule.forRoot([{ ttl: 60_000, limit: options.config.requestsPerMinute }]),
+        ThrottlerModule.forRoot({
+          throttlers: [{ ttl: 60_000, limit: options.config.requestsPerMinute }],
+          storage: new ClientCounter(60_000),
+        }),
         ...(options.schedule ? [ScheduleModule.forRoot()] : []),
       ],
       controllers: [

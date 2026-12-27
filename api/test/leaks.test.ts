@@ -278,6 +278,8 @@ describe('matching a source to the lists', () => {
     'board.secretclub.com',
     'secretclub.net',
     'Shop.com / SecretClub',
+    'SecretClub2015',
+    'Secret Club 2015',
   ])('treats %s as sensitive', (source) => {
     expect(index.isSensitive(source)).toBe(true);
   });
