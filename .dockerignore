@@ -1,0 +1,14 @@
+# Context of web/Dockerfile. The api image has its own, in api/.
+*
+!web
+!api/data
+web/node_modules
+web/dist
+web/coverage
+web/public/map
+web/test
+web/**/.env*
+web/**/*.log
+web/**/*.tsbuildinfo
+web/**/.DS_Store
+api/data/**/.DS_Store

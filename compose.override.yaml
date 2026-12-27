@@ -1,0 +1,6 @@
+# Read by `docker compose up` together with compose.yaml. A platform that is given
+# compose.yaml alone publishes nothing.
+services:
+  web:
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"

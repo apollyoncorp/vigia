@@ -8,7 +8,30 @@ Uma API aberta, um servidor MCP e um mapa que respondem a uma pergunta sobre o B
 
 ## Como rodar
 
-Com Node 24 ou mais novo:
+Com Docker, o projeto inteiro (telas, API e MCP) num endereço só:
+
+```sh
+docker compose up -d
+```
+
+Abra `http://localhost:8080`. O `compose.yaml` não publica porta, para uma plataforma rotear até `web:8080`; o `compose.override.yaml`, lido pelo comando acima, publica em `127.0.0.1`. O contêiner `web` repassa `/v1`, `/mcp` e `/openapi.json` para a API. Ele fala HTTP: ponha HTTPS na frente antes de abrir para outras pessoas, porque os navegadores só liberam o botão de localização e o Vazou em HTTPS ou `localhost`.
+
+Defina no ambiente ou num arquivo `.env` ao lado do `compose.yaml`:
+
+| Variável | Padrão | |
+|---|---|---|
+| `WEB_BIND`, `WEB_PORT` | `127.0.0.1`, `8080` | Onde o override publica o site |
+| `RATE_LIMIT_PER_MINUTE` | `120` | Requisições por cliente |
+| `CLIENT_IP_HEADER` | `x-real-ip` | Escrito pelo `web` com o endereço que ele vê. Atrás de outro proxy, informe o cabeçalho que esse proxy sobrescreve, como `cf-connecting-ip`, e não deixe mais nada chegar ao `web`: senão todos dividem um limite, ou um cliente forja o endereço |
+| `MCP_ALLOWED_HOSTS` | nenhum | Nome público pelo qual o `/mcp` atende. Obrigatório atrás de um endereço público |
+| `MCP_ALLOWED_ORIGINS` | nenhum | Outras páginas web que podem chamar o `/mcp` |
+| `PUBLIC_MCP_URL` | nenhum | Endereço do MCP que a página da API mostra, como `https://example.org/mcp`. Entra no build das telas: rode `docker compose build` depois de mudar |
+| `PUBLIC_API_URL` | nenhum | Endereço da API que a página mostra. Vazio é o endereço da própria página. Também entra no build |
+| `LEAK_SEARCH` | `off` | `on` faz o Vazou consultar também o LeakCheck. Leia antes [Busca de vazamentos por e-mail](#busca-de-vazamentos-por-e-mail). Desligada, o Vazou avisa que a busca ficou incompleta |
+| `LEAK_ALLOWED_ORIGINS` | nenhum | Obrigatória com a busca ligada, como `https://example.org` |
+| `LEAK_LIMIT_PER_MINUTE` | `5` | Buscas por cliente |
+
+Com Node 24 ou mais novo, só a API:
 
 ```sh
 cd api
@@ -17,7 +40,7 @@ npm run build
 npm start
 ```
 
-Ou com Docker:
+Ou só a imagem dela:
 
 ```sh
 docker build -t vigia-api api

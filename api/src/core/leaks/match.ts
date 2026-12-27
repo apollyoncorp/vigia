@@ -79,7 +79,10 @@ export class BreachIndex {
   isSensitive(source: string): boolean {
     // Some sources name two sites, as in "CouponMom / ArmorGames".
     return source.split('/').some((part) => {
-      if (this.sensitiveNames.has(plain(part))) return true;
+      const name = plain(part);
+      // "SecretClub2015" is the site and the year of the breach.
+      if ([name, name.replace(/(19|20)\d\d$/, '')].some((n) => this.sensitiveNames.has(n)))
+        return true;
       const domain = domainOf(part);
       if (domain === null) return false;
       return (
