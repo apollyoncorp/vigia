@@ -4,7 +4,7 @@
 
 An open API, an MCP server and a map that answer one question about Brazil: **is there fire, an earthquake or a weather warning near here?** Ask by city, or by a point and a radius. No key, no sign-up.
 
-**State:** the API, the MCP server and the web pages work and you can run them yourself. There is no public address yet.
+**Use it now:** the map is at [vigia.apollyoncorp.com](https://vigia.apollyoncorp.com), with the API on the same address (`https://vigia.apollyoncorp.com/v1/nearby`). You can also run your own.
 
 ## Run it
 
@@ -148,7 +148,7 @@ Parameters of the fire endpoints:
 }
 ```
 
-With Claude Code: `claude mcp add --transport http vigia http://localhost:3000/mcp`.
+With Claude Code: `claude mcp add --transport http vigia http://localhost:3000/mcp`. The public server is `https://vigia.apollyoncorp.com/mcp`.
 
 | Tool | What it does |
 |---|---|
