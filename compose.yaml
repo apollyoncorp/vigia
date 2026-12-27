@@ -1,0 +1,48 @@
+# The whole project on one address: docker compose up -d
+# No port is published here, so a platform can route to web:8080 by itself.
+# compose.override.yaml publishes it on this computer.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        VITE_PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+        VITE_MCP_URL: ${PUBLIC_MCP_URL:-}
+    image: vigia-web:${IMAGE_TAG:-local}
+    expose:
+      - "8080"
+    depends_on:
+      - api
+    restart: unless-stopped
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    build: ./api
+    image: vigia-api:${IMAGE_TAG:-local}
+    expose:
+      - "3000"
+    environment:
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      # The default is the header the web container writes. Behind another proxy,
+      # name the header that proxy overwrites.
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-x-real-ip}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+      LEAK_SEARCH: ${LEAK_SEARCH:-off}
+      LEAK_ALLOWED_ORIGINS: ${LEAK_ALLOWED_ORIGINS:-}
+      LEAK_LIMIT_PER_MINUTE: ${LEAK_LIMIT_PER_MINUTE:-5}
+    restart: unless-stopped
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
