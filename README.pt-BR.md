@@ -4,7 +4,7 @@
 
 Uma API aberta, um servidor MCP e um mapa que respondem a uma pergunta sobre o Brasil: **tem fogo, tremor ou aviso de tempo perto daqui?** Pergunte por cidade, ou por um ponto e um raio. Sem chave e sem cadastro.
 
-**Estado:** a API, o servidor MCP e as telas funcionam e você pode rodar os seus. Ainda não há endereço público.
+**Use agora:** o mapa está em [vigia.apollyoncorp.com](https://vigia.apollyoncorp.com), com a API no mesmo endereço (`https://vigia.apollyoncorp.com/v1/nearby`). Você também pode rodar o seu.
 
 ## Como rodar
 
@@ -148,7 +148,7 @@ Parâmetros dos endpoints de fogo:
 }
 ```
 
-No Claude Code: `claude mcp add --transport http vigia http://localhost:3000/mcp`. Depois pergunte, por exemplo: "tem fogo ou aviso de granizo perto de Barretos?".
+No Claude Code: `claude mcp add --transport http vigia http://localhost:3000/mcp`. O servidor público é `https://vigia.apollyoncorp.com/mcp`. Depois pergunte, por exemplo: "tem fogo ou aviso de granizo perto de Barretos?".
 
 | Ferramenta | O que faz |
 |---|---|
