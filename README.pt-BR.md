@@ -156,6 +156,33 @@ Abra `http://localhost:5311` para ver o mapa. `npm run build` grava os arquivos 
 - **E-mail:** o endereço vai do seu navegador direto ao [XposedOrNot](https://xposedornot.com/), e a página lista os vazamentos em que ele apareceu. Vazamentos marcados como sensíveis nunca aparecem.
 - **Senha:** o navegador gera um código SHA-1 e envia só os 5 primeiros caracteres ao [Have I Been Pwned](https://haveibeenpwned.com/Passwords). A senha não sai do seu aparelho, e nenhuma senha vazada é mostrada.
 
+## Busca de vazamentos por e-mail
+
+Desligada por padrão. Com `LEAK_SEARCH=on`, o servidor também atende `POST /v1/leaks/email`, uma segunda fonte para a página Vazou: a API pública do [LeakCheck](https://leakcheck.io/), que não aceita chamadas do navegador.
+
+```sh
+LEAK_SEARCH=on LEAK_ALLOWED_ORIGINS=http://localhost:5311 npm start
+
+curl -X POST http://localhost:3000/v1/leaks/email \
+  -H 'Origin: http://localhost:5311' -H 'Content-Type: application/json' \
+  -d '{"email":"test@example.com"}'
+```
+
+| Variável | Padrão | |
+|---|---|---|
+| `LEAK_SEARCH` | `off` | `on` cria a rota |
+| `LEAK_ALLOWED_ORIGINS` | nenhum | Origens das páginas que podem buscar, separadas por vírgula. Obrigatória quando ligada |
+| `LEAK_LIMIT_PER_MINUTE` | `5` | Buscas por cliente |
+
+- O corpo é `{"email_hash": "..."}`, o SHA-256 do endereço em minúsculas (24 ou 64 caracteres hexadecimais), ou `{"email": "..."}`. Mandando o hash, o endereço nunca chega ao servidor. Nos dois casos o LeakCheck recebe só 24 caracteres do hash. O hash de um e-mail pode ser adivinhado, então trate como dado pessoal também.
+- Nada de uma busca é registrado em log, guardado em cache ou armazenado. A rota não está no documento OpenAPI nem no servidor MCP.
+- A resposta traz `found`, `leaks` (nome, mês, `password_listed` e os ids nas listas do XposedOrNot e do Have I Been Pwned), `unnamed` (quantos, e os meses), `data_types`, `notice` e `sources`.
+- Um vazamento só tem o nome mostrado quando está na lista pública do XposedOrNot ou do Have I Been Pwned e não é marcado como sensível lá. Os outros são só contados. Os sensíveis não aparecem nem entram na contagem, e `notice` diz isso em toda resposta. `data_types` é do conjunto dos vazamentos, nunca de um site.
+- `503` (`busy`, `source_limited` ou `source_unavailable`) quer dizer que a busca não foi feita. Nunca quer dizer que nada foi achado. `429` é o limite do cliente, `403` uma origem não permitida.
+- O LeakCheck permite uma requisição por segundo, então o servidor enfileira poucas e recusa o resto. Rode uma réplica.
+- A conferência de `Origin` barra outras páginas web. Um programa consegue forjar o cabeçalho, e aí só os limites o seguram.
+- Uma página que mostra esses resultados precisa mostrar o link "Powered by LeakCheck" e um link para o [Have I Been Pwned](https://haveibeenpwned.com/), cuja lista de vazamentos é CC BY 4.0.
+
 ## O que ele responde
 
 | | Fonte | O que você recebe |

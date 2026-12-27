@@ -1,0 +1,223 @@
+{
+ "status": "success",
+ "exposedBreaches": [
+  {
+   "breachID": "Doordash-2026",
+   "domain": "doordash.com",
+   "breachedDate": "2026-10-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Email addresses",
+    "Names",
+    "Physical addresses",
+    "Phone numbers"
+   ]
+  },
+  {
+   "breachID": "Carhartt",
+   "domain": "carhartt.com",
+   "breachedDate": "2026-08-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Email addresses",
+    "Names",
+    "Phone numbers",
+    "Physical addresses",
+    "Dates of birth"
+   ]
+  },
+  {
+   "breachID": "Twitter",
+   "domain": "twitter.com",
+   "breachedDate": "2022-01-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Names",
+    "Email addresses",
+    "Phone numbers",
+    "Geographic locations"
+   ]
+  },
+  {
+   "breachID": "CouponMom",
+   "domain": "",
+   "breachedDate": "2014-02-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Email addresses"
+   ]
+  },
+  {
+   "breachID": "OGUsers-2022",
+   "domain": "ogusers.com",
+   "breachedDate": "2022-07-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Email addresses",
+    "IP addresses",
+    "Passwords"
+   ]
+  },
+  {
+   "breachID": "OGUsers-2021",
+   "domain": "ogusers.com",
+   "breachedDate": "2021-04-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Email addresses",
+    "IP addresses",
+    "Passwords"
+   ]
+  },
+  {
+   "breachID": "Twitter-Scraped",
+   "domain": "twitter.com",
+   "breachedDate": "2021-01-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Email addresses",
+    "Names",
+    "Geographic locations",
+    "Profile photos",
+    "Phone numbers"
+   ]
+  },
+  {
+   "breachID": "OGusers-2020",
+   "domain": "ogusers.com",
+   "breachedDate": "2020-04-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Passwords",
+    "Email addresses"
+   ]
+  },
+  {
+   "breachID": "Zynga",
+   "domain": "zynga.com",
+   "breachedDate": "2019-09-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Email addresses",
+    "Usernames",
+    "Passwords",
+    "Phone numbers"
+   ]
+  },
+  {
+   "breachID": "Deezer",
+   "domain": "deezer.com",
+   "breachedDate": "2019-04-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Names",
+    "Email addresses",
+    "Dates of birth"
+   ]
+  },
+  {
+   "breachID": "ArmorGames",
+   "domain": "armorgames.com",
+   "breachedDate": "2019-01-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Email addresses",
+    "Passwords",
+    "Genders",
+    "IP addresses",
+    "Geographic locations",
+    "Dates of birth"
+   ]
+  },
+  {
+   "breachID": "OGUsers-2019",
+   "domain": "ogusers.com",
+   "breachedDate": "2018-10-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Usernames",
+    "Passwords",
+    "Private messages",
+    "Email addresses",
+    "IP addresses"
+   ]
+  },
+  {
+   "breachID": "Xhamster",
+   "domain": "xhamster.com",
+   "breachedDate": "2016-11-01T00:00:00+00:00",
+   "sensitive": true,
+   "searchable": false,
+   "exposedData": [
+    "Email addresses",
+    "Passwords",
+    "Usernames"
+   ]
+  },
+  {
+   "breachID": "Dailymotion",
+   "domain": "dailymotion.com",
+   "breachedDate": "2016-10-01T00:00:00+00:00",
+   "sensitive": false,
+   "searchable": true,
+   "exposedData": [
+    "Email addresses",
+    "Usernames",
+    "Passwords"
+   ]
+  },
+  {
+   "breachID": "AdultFriendFinder",
+   "domain": "adultfriendfinder.com",
+   "breachedDate": "2016-10-01T00:00:00+00:00",
+   "sensitive": true,
+   "searchable": false,
+   "exposedData": [
+    "Email addresses",
+    "Usernames",
+    "Names",
+    "Sexual preferences",
+    "Genders",
+    "Geographic locations",
+    "IP addresses",
+    "Dates of birth"
+   ]
+  },
+  {
+   "breachID": "Fling",
+   "domain": "fling.com",
+   "breachedDate": "2011-03-01T00:00:00+00:00",
+   "sensitive": true,
+   "searchable": false,
+   "exposedData": [
+    "Email addresses",
+    "Usernames",
+    "Passwords",
+    "Geographic locations",
+    "IP addresses",
+    "Genders",
+    "Dates of birth",
+    "Sexual preferences"
+   ]
+  }
+ ]
+}

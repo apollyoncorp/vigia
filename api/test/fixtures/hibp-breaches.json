@@ -1,0 +1,258 @@
+[
+ {
+  "Name": "AdultFriendFinder",
+  "Title": "Adult FriendFinder (2015)",
+  "Domain": "adultfriendfinder.com",
+  "BreachDate": "2015-05-21",
+  "IsSensitive": true,
+  "DataClasses": [
+   "Dates of birth",
+   "Email addresses",
+   "Genders",
+   "Geographic locations",
+   "IP addresses",
+   "Races",
+   "Relationship statuses",
+   "Sexual orientations",
+   "Spoken languages",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "AdultFriendFinder2016",
+  "Title": "Adult FriendFinder (2016)",
+  "Domain": "adultfriendfinder.com",
+  "BreachDate": "2016-10-16",
+  "IsSensitive": true,
+  "DataClasses": [
+   "Email addresses",
+   "Passwords",
+   "Spoken languages",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "ArmorGames",
+  "Title": "Armor Games",
+  "Domain": "armorgames.com",
+  "BreachDate": "2019-01-01",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Bios",
+   "Dates of birth",
+   "Email addresses",
+   "Genders",
+   "Geographic locations",
+   "IP addresses",
+   "Passwords",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "Carhartt",
+  "Title": "Carhartt",
+  "Domain": "carhartt.com",
+  "BreachDate": "2026-08-13",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "Names",
+   "Phone numbers",
+   "Physical addresses"
+  ]
+ },
+ {
+  "Name": "CouponMomAndArmorGames",
+  "Title": "Coupon Mom / Armor Games",
+  "Domain": "",
+  "BreachDate": "2014-02-08",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "Passwords"
+  ]
+ },
+ {
+  "Name": "Dailymotion",
+  "Title": "Dailymotion",
+  "Domain": "dailymotion.com",
+  "BreachDate": "2016-10-20",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "Passwords",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "Deezer",
+  "Title": "Deezer",
+  "Domain": "deezer.com",
+  "BreachDate": "2019-04-22",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Dates of birth",
+   "Email addresses",
+   "Genders",
+   "Geographic locations",
+   "IP addresses",
+   "Names",
+   "Spoken languages",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "DoorDash",
+  "Title": "DoorDash",
+  "Domain": "doordash.com",
+  "BreachDate": "2022-08-02",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "Geographic locations",
+   "Names",
+   "Partial credit card data"
+  ]
+ },
+ {
+  "Name": "DoorDash2026",
+  "Title": "DoorDash (2026)",
+  "Domain": "doordash.com",
+  "BreachDate": "2026-10-22",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "Names",
+   "Phone numbers",
+   "Physical addresses"
+  ]
+ },
+ {
+  "Name": "Fling",
+  "Title": "Fling",
+  "Domain": "fling.com",
+  "BreachDate": "2011-03-10",
+  "IsSensitive": true,
+  "DataClasses": [
+   "Dates of birth",
+   "Email addresses",
+   "Genders",
+   "Geographic locations",
+   "IP addresses",
+   "Passwords",
+   "Phone numbers",
+   "Sexual fetishes",
+   "Sexual orientations",
+   "Usernames",
+   "Website activity"
+  ]
+ },
+ {
+  "Name": "OGUsers",
+  "Title": "OGUsers (2019 breach)",
+  "Domain": "ogusers.com",
+  "BreachDate": "2018-12-26",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "IP addresses",
+   "Passwords",
+   "Private messages",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "OGUsers2020",
+  "Title": "OGUsers (2020 breach)",
+  "Domain": "ogusers.com",
+  "BreachDate": "2020-04-02",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "IP addresses",
+   "Passwords",
+   "Private messages",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "OGUsers2021",
+  "Title": "OGUsers (2021 breach)",
+  "Domain": "ogusers.com",
+  "BreachDate": "2021-04-11",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "IP addresses",
+   "Passwords",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "OGUsers2022",
+  "Title": "OGUsers (2022 breach)",
+  "Domain": "ogusers.com",
+  "BreachDate": "2022-07-13",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "IP addresses",
+   "Passwords",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "Twitter",
+  "Title": "Twitter",
+  "Domain": "twitter.com",
+  "BreachDate": "2022-01-01",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Bios",
+   "Email addresses",
+   "Geographic locations",
+   "Names",
+   "Phone numbers",
+   "Profile photos",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "Twitter200M",
+  "Title": "Twitter (200M)",
+  "Domain": "twitter.com",
+  "BreachDate": "2021-01-01",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "Names",
+   "Social media profiles",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "xHamster",
+  "Title": "xHamster",
+  "Domain": "xhamster.com",
+  "BreachDate": "2016-11-28",
+  "IsSensitive": true,
+  "DataClasses": [
+   "Email addresses",
+   "Passwords",
+   "Usernames"
+  ]
+ },
+ {
+  "Name": "Zynga",
+  "Title": "Zynga",
+  "Domain": "zynga.com",
+  "BreachDate": "2019-09-01",
+  "IsSensitive": false,
+  "DataClasses": [
+   "Email addresses",
+   "Passwords",
+   "Phone numbers",
+   "Usernames"
+  ]
+ }
+]

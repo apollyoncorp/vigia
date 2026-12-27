@@ -15,6 +15,7 @@ const CONFIG: Config = {
   requestsPerMinute: 100,
   mcpAllowedHosts: [],
   mcpAllowedOrigins: [],
+  leaks: null,
 };
 let app: INestApplication | undefined;
 

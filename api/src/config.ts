@@ -10,6 +10,14 @@ export interface Config {
   mcpAllowedHosts: string[];
   /** Host names, besides those, of web pages that may call /mcp from a browser. */
   mcpAllowedOrigins: string[];
+  /** The e-mail leak search. null, the default, leaves the route out. */
+  leaks: LeakConfig | null;
+}
+
+export interface LeakConfig {
+  /** Origins of the pages that may search, such as https://example.org. */
+  allowedOrigins: string[];
+  perMinute: number;
 }
 
 export const VERSION = (
@@ -32,7 +40,27 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
     requestsPerMinute: readInteger(env, 'RATE_LIMIT_PER_MINUTE', 120, 1, 1_000_000),
     mcpAllowedHosts: readNames(env, 'MCP_ALLOWED_HOSTS'),
     mcpAllowedOrigins: readNames(env, 'MCP_ALLOWED_ORIGINS'),
+    leaks: readLeaks(env),
   };
+}
+
+function readLeaks(env: NodeJS.ProcessEnv): LeakConfig | null {
+  const value = env['LEAK_SEARCH'] ?? '';
+  if (value === '' || value === 'off') return null;
+  if (value !== 'on') throw new Error('LEAK_SEARCH must be on or off');
+  const allowedOrigins = (env['LEAK_ALLOWED_ORIGINS'] ?? '')
+    .split(',')
+    .map((origin) => origin.trim().toLowerCase())
+    .filter(Boolean);
+  if (
+    allowedOrigins.length === 0 ||
+    allowedOrigins.some((o) => !/^https?:\/\/[a-z0-9.-]{1,253}(:\d{1,5})?$/.test(o))
+  ) {
+    throw new Error(
+      'LEAK_ALLOWED_ORIGINS must list the pages that search, such as https://example.org',
+    );
+  }
+  return { allowedOrigins, perMinute: readInteger(env, 'LEAK_LIMIT_PER_MINUTE', 5, 1, 60) };
 }
 
 function readNames(env: NodeJS.ProcessEnv, name: string): string[] {

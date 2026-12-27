@@ -10,6 +10,8 @@ import { CollectService } from './collect.service.js';
 import { ErrorFilter } from './error.filter.js';
 import { FireMapService } from './fire-map.service.js';
 import { FiresController } from './fires.controller.js';
+import { LeakGuard } from './leak.guard.js';
+import { LEAK_PATH, LeaksController } from './leaks.controller.js';
 import { McpController } from './mcp.controller.js';
 import { PlacesController } from './places.controller.js';
 import { StatusController } from './status.controller.js';
@@ -33,12 +35,19 @@ class AppModule {
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: options.config.requestsPerMinute }]),
         ...(options.schedule ? [ScheduleModule.forRoot()] : []),
       ],
-      controllers: [FiresController, PlacesController, McpController, StatusController],
+      controllers: [
+        FiresController,
+        PlacesController,
+        McpController,
+        StatusController,
+        ...(options.config.leaks ? [LeaksController] : []),
+      ],
       providers: [
         { provide: CONFIG, useValue: options.config },
         { provide: CORE, useValue: options.core },
         { provide: OPENAPI, useValue: openapi },
         FireMapService,
+        ...(options.config.leaks ? [LeakGuard] : []),
         ...(options.schedule ? [CollectService] : []),
       ],
     };
@@ -61,7 +70,17 @@ export async function createApp(options: AppOptions): Promise<INestApplication> 
       },
     }),
   );
-  app.enableCors({ origin: '*', methods: ['GET', 'HEAD'], maxAge: 86_400 });
+  const reading = { origin: '*', methods: ['GET', 'HEAD'], maxAge: 86_400 };
+  const searching = options.config.leaks && {
+    origin: options.config.leaks.allowedOrigins,
+    methods: ['POST'],
+    allowedHeaders: ['content-type'],
+    maxAge: 86_400,
+  };
+  app.enableCors((request: { url: string }, done: (error: null, cors: object) => void) => {
+    const leaks = request.url.toLowerCase().startsWith(LEAK_PATH);
+    done(null, (leaks && searching) || reading);
+  });
   app.useGlobalFilters(new ErrorFilter());
   openapi.document = SwaggerModule.createDocument(
     app,
